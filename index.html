@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CesBank | Tu Oasis Financiero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* TUS VARIABLES Y ESTILOS BASE */
+        :root {
+            --rosa-cesde: #E5007E;
+            --rosa-soft: #ff85c1;
+            --fondo-nube: #fdfbff;
+            --text-dark: #1e272e;
+            --glass: rgba(255, 255, 255, 0.4);
+            --text: #2d3436;
+        }
+
+        * { box-sizing: border-box; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background-color: #fce4ec;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(229, 0, 126, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 218, 220, 0.2) 0%, transparent 40%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- LOGICA DE VISTAS --- */
+        .view { display: none; }
+        .view.active { display: block; }
+        
+        /* El Dashboard usa flex para centrarse como en tu código original */
+        #dashboard-view.active { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--rosa-cesde); letter-spacing: -1px; }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); margin-left: 30px; }
+        .btn-outline {
+            border: 2px solid var(--rosa-cesde);
+            color: var(--rosa-cesde);
+            padding: 10px 25px;
+            border-radius: 50px;
+            background: transparent;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 30px;
+        }
+
+        /* --- LANDING STYLE --- */
+        #landing-view { padding-top: 80px; }
+        .hero { display: flex; align-items: center; justify-content: space-between; padding: 80px 8%; min-height: 85vh; }
+        .hero-content { max-width: 500px; }
+        h1 { font-size: 4.2rem; line-height: 1; margin: 0; }
+        h1 span { color: var(--rosa-cesde); }
+        .phrase { font-size: 1.2rem; color: #636e72; margin: 30px 0; }
+        .card-visual { perspective: 1000px; }
+        .credit-card {
+            width: 400px; height: 250px;
+            background: linear-gradient(135deg, var(--rosa-cesde) 0%, #ff4d94 100%);
+            border-radius: 25px; padding: 35px; color: white;
+            box-shadow: 0 30px 60px rgba(229, 0, 126, 0.2);
+        }
+        .services-section { padding: 100px 8%; background: white; text-align: center; }
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
+        .service-item { padding: 50px 30px; border-radius: 40px; background: var(--fondo-nube); }
+
+        /* --- MODALES --- */
+        .modal-view {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+        }
+        .modal-view.active { display: flex; }
+        .form-box { background: white; padding: 40px; border-radius: 30px; width: 100%; max-width: 400px; text-align: center; }
+        input { width: 100%; padding: 15px; margin: 10px 0; border-radius: 50px; border: 1px solid #ddd; }
+        .btn-filled { width: 100%; background: var(--rosa-cesde); color: white; border: none; padding: 15px; border-radius: 50px; cursor: pointer; }
+
+        /* --- ESTILOS DE TU DASHBOARD "MI OASIS" --- */
+        .blob {
+            position: absolute;
+            width: 500px; height: 500px;
+            background: linear-gradient(135deg, rgba(229, 0, 126, 0.2), rgba(255, 182, 193, 0.2));
+            filter: blur(80px);
+            border-radius: 43% 57% 70% 30% / 30% 45% 55% 70%;
+            z-index: -1;
+            animation: move 20s infinite alternate;
+        }
+        @keyframes move {
+            from { transform: translate(-10%, -10%) rotate(0deg); }
+            to { transform: translate(10%, 10%) rotate(20deg); }
+        }
+        .dashboard {
+            width: 90%; max-width: 1000px; height: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 40px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            overflow: hidden;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.05);
+        }
+        aside {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 40px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .nav-item { padding: 15px 20px; border-radius: 20px; color: var(--text); text-decoration: none; font-weight: 500; }
+        .nav-item.active { background: var(--rosa-cesde); color: white; }
+        main { padding: 40px; overflow-y: auto; text-align: left; }
+        .header-dash { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .balance-card {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 30px; border-radius: 35px; border: 1px solid white;
+            position: relative; overflow: hidden;
+        }
+        .amount { font-size: 2.5rem; font-weight: 700; color: var(--rosa-cesde); margin: 10px 0; }
+        .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+        .action-btn {
+            background: white; border: none; padding: 20px; border-radius: 25px;
+            cursor: pointer; font-weight: 600; color: var(--text);
+        }
+        .action-btn:hover { background: var(--rosa-cesde); color: white; }
+
+        footer { padding: 60px 8%; background: #000; color: #fff; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <nav id="main-nav">
+        <div class="logo">CesBank</div>
+        <div class="nav-links">
+            <a href="#" onclick="location.reload()">Inicio</a>
+            <a href="#seccion-nosotros">Nosotros</a>
+            <button class="btn-outline" id="btn-open-login">Iniciar Sesión</button>
+        </div>
+    </nav>
+
+    <div id="landing-view" class="view active">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Tu dinero,<br><span>en calma.</span></h1>
+                <p class="phrase">Descubre la banca orgánica del CESDE. Diseñada para fluir con tus sueños y crecer a tu ritmo.</p>
+                <button class="btn-outline" id="btn-empezar" style="background: var(--rosa-cesde); color: white; border: none; padding: 18px 45px; margin-left:0;">Empieza Ahora</button>
+            </div>
+            <div class="card-visual">
+                <div class="credit-card">
+                    <div style="width: 55px; height: 40px; background: #fbc531; border-radius: 8px; margin-bottom: 40px;"></div>
+                    <div style="font-size: 1.5rem; letter-spacing: 4px;">•••• •••• •••• 2026</div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px;">
+                        <span style="font-size: 0.8rem; letter-spacing: 2px;">CLAU & TEAM</span>
+                        <span style="font-style: italic; font-weight: 700; font-size: 1.2rem;">VISA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="services-section">
+            <h2 style="font-size: 2.5rem; font-weight: 700;">Lo que <span>CesBank</span> tiene para ti</h2>
+            <div class="services-grid">
+                <div class="service-item"><h3>Cuenta Ahorros</h3><p>Tu dinero crece con un 1.5% de interés.</p></div>
+                <div class="service-item"><h3>Cuenta Corriente</h3><p>Flexibilidad total con sobregiro del 20%.</p></div>
+                <div class="service-item"><h3>Tarjeta Crédito</h3><p>Cupos inteligentes y seguros.</p></div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="logo" style="color: var(--rosa-cesde); margin-bottom: 10px;">CesBank</div>
+            <p>© 2026 - Proyecto de Software para el Profe Muriel</p>
+        </footer>
+    </div>
+
+    <div id="login-view" class="modal-view">
+        <div class="form-box">
+            <h2>Bienvenido Oasis</h2>
+            <form id="form-login">
+                <input type="text" placeholder="Usuario" required>
+                <input type="password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-filled">Acceder</button>
+                <button type="button" onclick="document.getElementById('login-view').classList.remove('active')" style="background:none; border:none; color:#aaa; margin-top:10px; cursor:pointer;">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="register-view" class="modal-view">
+        <div class="form-box">
+            <h2>Crea tu cuenta</h2>
+            <form>
+                <input type="text" placeholder="Nombre Completo" required>
+                <input type="email" placeholder="Correo" required>
+                <input type="password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-filled">Registrarme</button>
+                <button type="button" onclick="document.getElementById('register-view').classList.remove('active')" style="background:none; border:none; color:#aaa; margin-top:10px; cursor:pointer;">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-view" class="view">
+        <div class="blob"></div>
+        <div class="dashboard">
+            <aside>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--rosa-cesde); padding-left: 20px; margin-bottom: 30px;">CesBank</div>
+                <a href="#" class="nav-item active">Mi Oasis</a>
+                <a href="#" class="nav-item">Mis Cuentas</a>
+                <a href="#" class="nav-item">Movimientos</a>
+                <a href="#" class="nav-item">Configuración</a>
+                <a href="#" onclick="location.reload()" class="nav-item" style="margin-top:auto; color:red;">Cerrar Sesión</a>
+            </aside>
+            <main>
+                <div class="header-dash">
+                    <h2 style="font-weight: 300;">Hola, <b>Claudia</b> 🌸</h2>
+                    <div style="width: 45px; height: 45px; background: #ddd; border-radius: 50%; border: 2px solid var(--rosa-cesde)"></div>
+                </div>
+                <div class="balance-card">
+                    <span style="text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px;">Saldo Disponible</span>
+                    <div class="amount">$ 4.500.000</div>
+                    <span style="color: #888; font-size: 0.9rem;">Cuenta de Ahorros •••• 1234</span>
+                </div>
+                <div class="actions">
+                    <button class="action-btn">Retirar</button>
+                    <button class="action-btn">Consignar</button>
+                    <button class="action-btn">Transferir</button>
+                </div>
+                <div style="margin-top: 40px;">
+                    <h3>Actividad Reciente</h3>
+                    <div style="background: rgba(255,255,255,0.3); padding: 15px; border-radius: 20px; margin-bottom: 10px; display: flex; justify-content: space-between;">
+                        <span>Compra en Starbucks</span><span style="font-weight: 700; color: #e74c3c;">- $ 18.500</span>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.3); padding: 15px; border-radius: 20px; display: flex; justify-content: space-between;">
+                        <span>Consignación Nómina</span><span style="font-weight: 700; color: #2ecc71;">+ $ 1.200.000</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Botones de apertura
+        document.getElementById('btn-open-login').addEventListener('click', () => {
+            document.getElementById('login-view').classList.add('active');
+        });
+        document.getElementById('btn-empezar').addEventListener('click', () => {
+            document.getElementById('register-view').classList.add('active');
+        });
+
+        // Lógica de Login para mostrar TU Dashboard
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('login-view').classList.remove('active');
+            document.getElementById('landing-view').classList.remove('active');
+            document.getElementById('main-nav').style.display = 'none'; // Ocultar nav de landing
+            document.getElementById('dashboard-view').classList.add('active'); // Mostrar tu web de Oasis
+        });
+    </script>
+</body>
+</html>
