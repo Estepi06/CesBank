@@ -103,26 +103,18 @@
                     <button class="action-btn">Consignar</button>
                     <button class="action-btn">Transferir</button>
                 </div>
-                <div class="activity">
-                    <h3>Actividad Reciente</h3>
-                    <div class="activity-item">
-                        <span>Compra en Starbucks</span><span class="negative">- $ 18.500</span>
-                    </div>
-                    <div class="activity-item">
-                        <span>Consignación Nómina</span><span class="positive">+ $ 1.200.000</span>
-                    </div>
-                </div>
             </main>
         </div>
     </div>
 
-    <script src="../js/Cuenta.js"></script>
-    <script src="../js/CuentaAhorros.js"></script>
-    <script src="../js/CuentaCorriente.js"></script>
-    <script src="../js/TarjetaCredito.js"></script>
-    <script src="../js/cliente.js"></script>
+    <script type="module" src="../js/Cuenta.js"></script>
+    <script type="module" src="../js/CuentaAhorros.js"></script>
+    <script type="module" src="../js/CuentaCorriente.js"></script>
+    <script type="module" src="../js/TarjetaCredito.js"></script>
+    <script type="module" src="../js/Cliente.js"></script>
 
     <script>
+        // Manejo básico de la interfaz
         document.getElementById('btn-open-login').addEventListener('click', () => {
             document.getElementById('login-view').classList.add('active');
         });

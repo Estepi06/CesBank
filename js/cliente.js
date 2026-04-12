@@ -1,4 +1,7 @@
-import { CuentaAhorros, CuentaCorriente } from "./Cuentas.js"; 
+import { Cuenta } from './Cuenta.js';
+import { CuentaAhorros } from './CuentaAhorros.js';
+import { CuentaCorriente } from './CuentaCorriente.js';
+import { TarjetaCredito } from './TarjetaCredito.js';
 
 export class Cliente {
     #id;

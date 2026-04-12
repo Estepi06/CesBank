@@ -1,4 +1,4 @@
-class Cuenta {
+export class Cuenta {
 
     #numeroCuenta;
     #saldo;
@@ -24,5 +24,3 @@ class Cuenta {
 
 
 }
-
-export default Cuenta;

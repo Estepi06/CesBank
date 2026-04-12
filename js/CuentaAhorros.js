@@ -1,6 +1,6 @@
-import Cuenta from "./Cuenta.js";
+import { Cuenta } from "./Cuenta.js"
 
-class CuentaAhorros extends Cuenta {
+export class CuentaAhorros extends Cuenta {
 
     constructor(numeroCuenta, saldo) {
         super(numeroCuenta, saldo);
@@ -20,6 +20,5 @@ class CuentaAhorros extends Cuenta {
 
 }
 
-export default CuentaAhorros;
 
 
