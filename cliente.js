@@ -107,7 +107,7 @@ export function cargarCliente() {
     if (datos) {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
-            const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo);
+            const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo, c.tipoCuenta);
            
             if (c.bloqueado) {
                 cli.forzarBloqueo(); 
