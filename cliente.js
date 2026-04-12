@@ -9,7 +9,7 @@ export class Cliente {
     #intentosFallidos;
     #bloqueado;
 
-    constructor(id, nombreCompleto, celular, usuario, clave, saldoApertura) {
+    constructor(id, nombreCompleto, celular, usuario, clave, saldoApertura, tipoCuenta) {
         this.#id = id;
         this.#nombreCompleto = nombreCompleto;
         this.#celular = celular;
@@ -88,7 +88,8 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            saldo: this.cuenta.saldo
+            saldo: this.cuenta.saldo,
+            tipoCuenta: this.cuenta instanceof CuentaAhorros ? "ahorros" : "corriente"
             
         };
     }
