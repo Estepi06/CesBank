@@ -9,7 +9,7 @@ export class Cliente {
     #intentosFallidos;
     #bloqueado;
 
-    constructor(id, nombreCompleto, celular, usuario, clave, saldoApertura) {
+    constructor(id, nombreCompleto, celular, usuario, clave, saldoApertura, tipoCuenta) {
         this.#id = id;
         this.#nombreCompleto = nombreCompleto;
         this.#celular = celular;
