@@ -1,7 +1,6 @@
-import CuentaAhorros  from "./Cuentas.js";
+import Cuenta from "./Cuentas.js"; 
 
 export class Cliente {
-  
     #id;
     #nombreCompleto;
     #celular;
@@ -20,16 +19,21 @@ export class Cliente {
         this.#bloqueado = false;
         
         const saldoInicial = parseFloat(saldoApertura) || 0;
+      
         this.cuenta = new Cuenta(id, saldoInicial); 
     }
 
-    
     get id() { return this.#id; }
     get nombreCompleto() { return this.#nombreCompleto; }
     get usuario() { return this.#usuario; }
     get bloqueado() { return this.#bloqueado; }
 
     
+    forzarBloqueo() {
+        this.#bloqueado = true;
+        this.#intentosFallidos = 3;
+    }
+
     autenticar(usuarioIngresado, claveIngresada) {
         if (this.#bloqueado) {
             return "🚨 Cuenta bloqueada. Por favor, comunicate con tu banco.";
@@ -51,7 +55,7 @@ export class Cliente {
     editarPerfil(nuevoNombre, nuevoCelular) {
         this.#nombreCompleto = nuevoNombre;
         this.#celular = nuevoCelular;
-        guardarCliente();
+        guardarCliente(); 
         return "Datos actualizados exitosamente.";
     }
 
@@ -78,41 +82,38 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            cuenta: {
-                saldo: this.cuenta.saldo,
-                movimientos: this.cuenta.movimientos
-            }
+            saldo: this.cuenta.saldo
+            
         };
     }
 }
 
+
 let listaClientes = [];
 
-function guardarCliente() {
+export function guardarCliente() {
     localStorage.setItem("usuarios_MiPlata", JSON.stringify(listaClientes));
 }
 
-function cargarCliente() {
+export function cargarCliente() {
     const datos = localStorage.getItem("usuarios_MiPlata");
     if (datos) {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
             const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo);
-            
+           
             if (c.bloqueado) {
-                cli.autenticar("", ""); 
+                cli.forzarBloqueo(); 
             }
             return cli;
-            
-        })  ;
+        });
     }
 }
-
-
 
 export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo) {
     if (clave !== confirmacion) return "Las claves no coinciden.";
     
+   
     const existe = listaClientes.find(c => c.usuario === usuario);
     if (existe) return "El nombre de usuario ya existe.";
 
@@ -121,7 +122,6 @@ export function registrarCliente(id, nombre, celular, usuario, clave, confirmaci
     guardarCliente();
     return "Registro exitoso. Ya puedes iniciar sesión.";
 }
-
 
 
 cargarCliente();
