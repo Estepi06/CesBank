@@ -1,4 +1,4 @@
-import Cuenta from "./Cuentas.js"; 
+import { CuentaAhorros, CuentaCorriente } from "./Cuentas.js"; 
 
 export class Cliente {
     #id;
@@ -17,10 +17,16 @@ export class Cliente {
         this.#clave = clave;
         this.#intentosFallidos = 0;
         this.#bloqueado = false;
-        
-        const saldoInicial = parseFloat(saldoApertura) || 0;
-      
-        this.cuenta = new Cuenta(id, saldoInicial); 
+              
+       if (tipoCuenta === "ahorros") {
+            this.cuenta = new CuentaAhorros(id, saldoApertura);
+        } else if (tipoCuenta === "corriente") {
+            this.cuenta = new CuentaCorriente(id, saldoApertura);
+        } else {
+            
+            this.cuenta = new CuentaAhorros(id, saldoApertura);
+        }
+    
     }
 
     get id() { return this.#id; }
@@ -110,14 +116,14 @@ export function cargarCliente() {
     }
 }
 
-export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo) {
+export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo, tipoSeleccionado) {
     if (clave !== confirmacion) return "Las claves no coinciden.";
     
    
     const existe = listaClientes.find(c => c.usuario === usuario);
     if (existe) return "El nombre de usuario ya existe.";
 
-    const nuevo = new Cliente(id, nombre, celular, usuario, clave, parseFloat(saldo));
+    const nuevo = new Cliente(id, nombre, celular, usuario, clave, parseFloat(saldo), tipoSeleccionado);
     listaClientes.push(nuevo);
     guardarCliente();
     return "Registro exitoso. Ya puedes iniciar sesión.";
