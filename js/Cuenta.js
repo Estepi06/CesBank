@@ -24,3 +24,5 @@ class Cuenta {
 
 
 }
+
+export default Cuenta;
