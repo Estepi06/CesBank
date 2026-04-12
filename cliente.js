@@ -1,4 +1,6 @@
-class Cliente {
+import CuentaAhorros  from "./Cuentas.js";
+
+export class Cliente {
   
     #id;
     #nombreCompleto;
@@ -17,8 +19,8 @@ class Cliente {
         this.#intentosFallidos = 0;
         this.#bloqueado = false;
         
-        
-        this.cuenta = new CuentaAhorros(id, saldoApertura); 
+        const saldoInicial = parseFloat(saldoApertura) || 0;
+        this.cuenta = new Cuenta(id, saldoInicial); 
     }
 
     
@@ -49,6 +51,7 @@ class Cliente {
     editarPerfil(nuevoNombre, nuevoCelular) {
         this.#nombreCompleto = nuevoNombre;
         this.#celular = nuevoCelular;
+        guardarCliente();
         return "Datos actualizados exitosamente.";
     }
 
@@ -60,6 +63,7 @@ class Cliente {
         const indice = listaClientes.findIndex(cliente => cliente.id === this.#id);
         if (indice !== -1) {
             listaClientes.splice(indice, 1);
+            guardarCliente();   
             return "Usuario eliminado exitosamente.";
         }
         return "Usuario no encontrado.";
@@ -93,17 +97,20 @@ function cargarCliente() {
     if (datos) {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
-            const cli = new Cliente(c.identificacion, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo);
-            // Restaurar estados privados si estaban bloqueados
-            if (c.bloqueado) cli.autenticar("", ""); // Forzar bloqueo si ya estaba
+            const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo);
+            
+            if (c.bloqueado) {
+                cli.autenticar("", ""); 
+            }
             return cli;
             
-        });
+        })  ;
     }
 }
 
-// --- FORMULARIO DE REGISTRO ---
-function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo) {
+
+
+export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo) {
     if (clave !== confirmacion) return "Las claves no coinciden.";
     
     const existe = listaClientes.find(c => c.usuario === usuario);
@@ -111,28 +118,10 @@ function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, sal
 
     const nuevo = new Cliente(id, nombre, celular, usuario, clave, parseFloat(saldo));
     listaClientes.push(nuevo);
-    guardarEnStorage();
+    guardarCliente();
     return "Registro exitoso. Ya puedes iniciar sesión.";
 }
 
-// --- FORMULARIO DE INICIO DE SESIÓN ---
-function login(usuarioInput, claveInput) {
-    const cliente = listaClientes.find(c => c.usuario === usuarioInput);
-    
-    if (!cliente) return "Usuario no encontrado.";
 
-    const resultado = cliente.autenticar(usuarioInput, claveInput);
-    guardarEnStorage(); // Guardar intentos fallidos o bloqueo
 
-    if (resultado === "EXITO") {
-        sessionStorage.setItem("usuarioActivo", JSON.stringify(cliente));
-        return `✅ Bienvenido ${cliente.nombreCompleto}`;
-    } else if (resultado === "BLOQUEAR_AHORA" || resultado === "BLOQUEADO") {
-        return "❌ Cuenta bloqueada tras 3 intentos fallidos.";
-    } else {
-        return `⚠️ Datos incorrectos. Intentos restantes: ${3 - cliente.intentosFallidos}`;
-    }
-}
-
-// Carga inicial
-cargarDesdeStorage();
+cargarCliente();
