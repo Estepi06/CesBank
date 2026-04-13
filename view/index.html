@@ -30,7 +30,7 @@
                     <div class="chip"></div>
                     <div class="card-number">•••• •••• •••• 2026</div>
                     <div class="card-footer">
-                        <span class="card-holder">CLAU & TEAM</span>
+                        <span class="card-holder">Esteban P.</span>
                         <span class="card-type">VISA</span>
                     </div>
                 </div>
@@ -54,10 +54,10 @@
 
     <div id="login-view" class="modal-view">
         <div class="form-box">
-            <h2>Bienvenido Oasis</h2>
+            <h2>Bienvenido </h2>
             <form id="form-login">
-                <input type="text" placeholder="Usuario" required>
-                <input type="password" placeholder="Contraseña" required>
+                <input type="text" id="login-usuario" placeholder="Usuario" required>
+                <input type="password" id="login-clave" placeholder="Contraseña" required>
                 <button type="submit" class="btn-filled">Acceder</button>
                 <button type="button" class="btn-cancel" onclick="document.getElementById('login-view').classList.remove('active')">Cancelar</button>
             </form>
@@ -70,7 +70,9 @@
             <form>
                 <input type="text" placeholder="Nombre Completo" required>
                 <input type="email" placeholder="Correo" required>
-                <input type="password" placeholder="Contraseña" required>
+                <input type="text" id="register-id" placeholder="Id" required>
+                <input type="text" id="register-usuario" placeholder="Usuario" required>
+                <input type="password" id="register-clave" placeholder="Contraseña" required>
                 <button type="submit" class="btn-filled">Registrarme</button>
                 <button type="button" class="btn-cancel" onclick="document.getElementById('register-view').classList.remove('active')">Cancelar</button>
             </form>
@@ -107,27 +109,12 @@
         </div>
     </div>
 
+    <script type="module" src="../js/app.js"></script>
     <script type="module" src="../js/Cuenta.js"></script>
     <script type="module" src="../js/CuentaAhorros.js"></script>
     <script type="module" src="../js/CuentaCorriente.js"></script>
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
 
-    <script>
-        // Manejo básico de la interfaz
-        document.getElementById('btn-open-login').addEventListener('click', () => {
-            document.getElementById('login-view').classList.add('active');
-        });
-        document.getElementById('btn-empezar').addEventListener('click', () => {
-            document.getElementById('register-view').classList.add('active');
-        });
-        document.getElementById('form-login').addEventListener('submit', (e) => {
-            e.preventDefault();
-            document.getElementById('login-view').classList.remove('active');
-            document.getElementById('landing-view').classList.remove('active');
-            document.getElementById('main-nav').style.display = 'none';
-            document.getElementById('dashboard-view').classList.add('active');
-        });
-    </script>
 </body>
 </html>
