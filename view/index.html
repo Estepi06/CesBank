@@ -56,24 +56,37 @@
         <div class="form-box">
             <h2>Bienvenido Oasis</h2>
             <form id="form-login">
-                <input type="text" placeholder="Usuario" required>
-                <input type="password" placeholder="Contraseña" required>
+                <input type="text" id="login-usuario" placeholder="Usuario" required>
+                <input type="password" id="login-clave" placeholder="Contraseña" required>
                 <button type="submit" class="btn-filled">Acceder</button>
                 <button type="button" class="btn-cancel" onclick="document.getElementById('login-view').classList.remove('active')">Cancelar</button>
             </form>
+            <div id="login-mensaje"></div>
         </div>
     </div>
 
     <div id="register-view" class="modal-view">
         <div class="form-box">
             <h2>Crea tu cuenta</h2>
-            <form>
-                <input type="text" placeholder="Nombre Completo" required>
-                <input type="email" placeholder="Correo" required>
-                <input type="password" placeholder="Contraseña" required>
+            <form id="registro-form">
+                <input type="text" id="id" placeholder="Número de identificacion" required>
+            <input type="text" id="nombre" placeholder="Nombre Completo" required>
+            <input type="tel" id="celular" placeholder="Celular" required>
+            <input type="text" id="usuario" placeholder="Usuario" required>
+            <input type="password" id="clave" placeholder="Contraseña" required  minlength="4">
+            <input type="password" id="confirmacion" placeholder="Confirmar Contraseña" required minlength="4">
+            <select id="tipoCuenta" required>
+                <option value="">Selecciona Tipo de Cuenta</option>
+                <option value="ahorros">Cuenta de Ahorros</option>
+                <option value="corriente">Cuenta Corriente</option>
+            </select>
+            <div class="button-group">
                 <button type="submit" class="btn-filled">Registrarme</button>
-                <button type="button" class="btn-cancel" onclick="document.getElementById('register-view').classList.remove('active')">Cancelar</button>
-            </form>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('register-view').classList.remove('active')">Volver</button>
+            </div>
+            
+        </form>
+        <div id="mensaje"></div>
         </div>
     </div>
 
@@ -90,7 +103,7 @@
             </aside>
             <main>
                 <div class="header-dash">
-                    <h2>Hola, <b>Claudia</b> 🌸</h2>
+                    <h2>Hola, <b></b> 🌸</h2>
                     <div class="user-avatar"></div>
                 </div>
                 <div class="balance-card">
@@ -113,5 +126,79 @@
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
 
+    <script type="module">
+        import { registrarCliente } from '../js/Cliente.js';
+
+        document.getElementById('registro-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('id').value;
+            const nombre = document.getElementById('nombre').value;
+            const celular = document.getElementById('celular').value;
+            const usuario = document.getElementById('usuario').value;
+            const clave = document.getElementById('clave').value;
+            const confirmacion = document.getElementById('confirmacion').value;
+            const tipoCuenta = document.getElementById('tipoCuenta').value;
+            
+            const mensajeDiv = document.getElementById('mensaje');
+            
+            if (clave !== confirmacion) {
+                mensajeDiv.textContent = "Las contraseñas no coinciden, vuelve a intentarlo.";
+                mensajeDiv.style.color = "red";
+                return; 
+            }
+            
+            const resultado = registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoCuenta);
+            
+            document.getElementById('mensaje').textContent = resultado;
+            
+            if (resultado === "Registro exitoso. Ya puedes iniciar sesión.") {
+                mensajeDiv.style.color = "green";
+                document.getElementById('registro-form').reset();
+                setTimeout(() => {
+                    document.getElementById('register-view').classList.remove('active');
+                    document.getElementById('login-view').classList.add('active');
+                }, 2000);
+            } else {
+                mensajeDiv.style.color = "red";
+            }
+        });
+
+        import { login } from '../js/Cliente.js';
+
+        document.getElementById('form-login').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const usuario = document.getElementById('login-usuario').value;
+            const clave = document.getElementById('login-clave').value;
+            const mensajeDiv = document.getElementById('login-mensaje');
+            
+            const resultado = login(usuario, clave);
+            
+            if (resultado.includes('✅')) {
+                mensajeDiv.textContent = resultado;
+                mensajeDiv.style.color = 'green';
+                setTimeout(() => {
+                    document.getElementById('login-view').classList.remove('active');
+                    document.getElementById('landing-view').classList.remove('active');
+                    document.getElementById('main-nav').style.display = 'none';
+                    document.getElementById('dashboard-view').classList.add('active');
+                }, 1500);
+            } else {
+                mensajeDiv.textContent = resultado;
+                mensajeDiv.style.color = 'red';
+            }
+        });
+
+        // Manejo básico de la interfaz
+        document.getElementById('btn-open-login').addEventListener('click', () => {
+            document.getElementById('login-view').classList.add('active');
+            document.getElementById('login-mensaje').textContent = '';
+            document.getElementById('form-login').reset();
+        });
+        document.getElementById('btn-empezar').addEventListener('click', () => {
+            document.getElementById('register-view').classList.add('active');
+        });
+    </script>
 </body>
 </html>
