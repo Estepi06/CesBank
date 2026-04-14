@@ -151,5 +151,8 @@ export function login(usuarioIngresado, claveIngresada) {
     return resultado;
 }
 
+export function clientePorUsuario(usuario) {
+    return listaClientes.find(c => c.usuario === usuario);
+}
 
 cargarCliente();
