@@ -50,7 +50,7 @@ export class Cliente {
 
         if (this.#usuario === usuarioIngresado && this.#clave === claveIngresada) {
             this.#intentosFallidos = 0;
-            return `✅ Bienvenido/a, ${this.#nombreCompleto}. Saldo actual: $${this.cuenta.saldo}`;
+            return `✅ Bienvenido/a`;
         } else {
             this.#intentosFallidos++;
             if (this.#intentosFallidos >= 3) {

@@ -90,7 +90,7 @@
         </div>
     </div>
 
-    // Dashboard View   //////////////////////////////////////////////////////////////////////
+    // Dashboard View   
 
     <div id="dashboard-view" class="view">
         <div class="blob"></div>
@@ -128,80 +128,5 @@
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
     <script type="module" src="../js/App.js"></script>
-
-    <script type="module">
-        import { registrarCliente } from '../js/Cliente.js';
-
-        document.getElementById('registro-form').addEventListener('submit', function(event) {
-            event.preventDefault();
-            
-            const id = document.getElementById('id').value;
-            const nombre = document.getElementById('nombre').value;
-            const celular = document.getElementById('celular').value;
-            const usuario = document.getElementById('usuario').value;
-            const clave = document.getElementById('clave').value;
-            const confirmacion = document.getElementById('confirmacion').value;
-            const tipoCuenta = document.getElementById('tipoCuenta').value;
-            
-            const mensajeDiv = document.getElementById('mensaje');
-            
-            if (clave !== confirmacion) {
-                mensajeDiv.textContent = "Las contraseñas no coinciden, vuelve a intentarlo.";
-                mensajeDiv.style.color = "red";
-                return; 
-            }
-            
-            const resultado = registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoCuenta);
-            
-            document.getElementById('mensaje').textContent = resultado;
-            
-            if (resultado === "Registro exitoso. Ya puedes iniciar sesión.") {
-                mensajeDiv.style.color = "green";
-                document.getElementById('registro-form').reset();
-                setTimeout(() => {
-                    document.getElementById('register-view').classList.remove('active');
-                    document.getElementById('login-view').classList.add('active');
-                }, 2000);
-            } else {
-                mensajeDiv.style.color = "red";
-            }
-        });
-
-        import { login } from '../js/Cliente.js';
-
-        document.getElementById('form-login').addEventListener('submit', function(event) {
-            event.preventDefault();
-            
-            const usuario = document.getElementById('login-usuario').value;
-            const clave = document.getElementById('login-clave').value;
-            const mensajeDiv = document.getElementById('login-mensaje');
-            
-            const resultado = login(usuario, clave);
-            
-            if (resultado.includes('✅')) {
-                mensajeDiv.textContent = resultado;
-                mensajeDiv.style.color = 'green';
-                setTimeout(() => {
-                    document.getElementById('login-view').classList.remove('active');
-                    document.getElementById('landing-view').classList.remove('active');
-                    document.getElementById('main-nav').style.display = 'none';
-                    document.getElementById('dashboard-view').classList.add('active');
-                }, 1500);
-            } else {
-                mensajeDiv.textContent = resultado;
-                mensajeDiv.style.color = 'red';
-            }
-        });
-
-        // Manejo básico de la interfaz
-        document.getElementById('btn-open-login').addEventListener('click', () => {
-            document.getElementById('login-view').classList.add('active');
-            document.getElementById('login-mensaje').textContent = '';
-            document.getElementById('form-login').reset();
-        });
-        document.getElementById('btn-empezar').addEventListener('click', () => {
-            document.getElementById('register-view').classList.add('active');
-        });
-    </script>
 </body>
 </html>
