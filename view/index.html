@@ -30,7 +30,7 @@
                     <div class="chip"></div>
                     <div class="card-number">•••• •••• •••• 2026</div>
                     <div class="card-footer">
-                        <span class="card-holder">CLAU & TEAM</span>
+                        <span class="card-holder">USER NAME</span>
                         <span class="card-type">VISA</span>
                     </div>
                 </div>
@@ -113,21 +113,5 @@
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
 
-    <script>
-        // Manejo básico de la interfaz
-        document.getElementById('btn-open-login').addEventListener('click', () => {
-            document.getElementById('login-view').classList.add('active');
-        });
-        document.getElementById('btn-empezar').addEventListener('click', () => {
-            document.getElementById('register-view').classList.add('active');
-        });
-        document.getElementById('form-login').addEventListener('submit', (e) => {
-            e.preventDefault();
-            document.getElementById('login-view').classList.remove('active');
-            document.getElementById('landing-view').classList.remove('active');
-            document.getElementById('main-nav').style.display = 'none';
-            document.getElementById('dashboard-view').classList.add('active');
-        });
-    </script>
 </body>
 </html>

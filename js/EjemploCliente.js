@@ -133,5 +133,8 @@ export function registrarCliente(id, nombre, celular, usuario, clave, confirmaci
     return "Registro exitoso. Ya puedes iniciar sesión.";
 }
 
+export function clientePorUsuario(usuario) {
+    return listaClientes.find(c => c.usuario === usuario);
+}
 
 cargarCliente();
