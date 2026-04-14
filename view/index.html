@@ -30,7 +30,7 @@
                     <div class="chip"></div>
                     <div class="card-number">•••• •••• •••• 2026</div>
                     <div class="card-footer">
-                        <span class="card-holder">USER NAME</span>
+                        <span class="card-holder">USER</span>
                         <span class="card-type">VISA</span>
                     </div>
                 </div>
@@ -77,12 +77,14 @@
         </div>
     </div>
 
+    // Dashboard View   //////////////////////////////////////////////////////////////////////
+
     <div id="dashboard-view" class="view">
         <div class="blob"></div>
         <div class="dashboard">
             <aside>
                 <div class="dash-logo">CesBank</div>
-                <a href="#" class="nav-item active">Mi Oasis</a>
+                <a href="#" class="nav-item active">Mi Perfil</a>
                 <a href="#" class="nav-item">Mis Cuentas</a>
                 <a href="#" class="nav-item">Movimientos</a>
                 <a href="#" class="nav-item">Configuración</a>
@@ -90,18 +92,18 @@
             </aside>
             <main>
                 <div class="header-dash">
-                    <h2>Hola, <b>Claudia</b> 🌸</h2>
+                    <h2>Hola, <b id="dash-nombre">USER</b> bienvenido 💸</h2>
                     <div class="user-avatar"></div>
                 </div>
                 <div class="balance-card">
                     <span class="label">Saldo Disponible</span>
-                    <div class="amount">$ 4.500.000</div>
+                    <div class="amount"id="dash-saldo">$ 4.500.000</div>
                     <span class="sub-label">Cuenta de Ahorros •••• 1234</span>
                 </div>
                 <div class="actions">
-                    <button class="action-btn">Retirar</button>
-                    <button class="action-btn">Consignar</button>
-                    <button class="action-btn">Transferir</button>
+                    <button class="action-btn" id="btn-retirar">Retirar</button>
+                    <button class="action-btn" id="btn-consignar">Consignar</button>
+                    <button class="action-btn" id="btn-transferir">Transferir</button>
                 </div>
             </main>
         </div>
@@ -112,6 +114,7 @@
     <script type="module" src="../js/CuentaCorriente.js"></script>
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
+    <script type="module" src="../js/App.js"></script>
 
 </body>
 </html>
