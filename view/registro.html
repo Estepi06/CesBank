@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - CesBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Regístrate en CesBank</h2>
+        <form id="registro-form">
+            <input type="text" id="id" placeholder="Número de identificacion" required>
+            <input type="text" id="nombre" placeholder="Nombre Completo" required>
+            <input type="tel" id="celular" placeholder="Celular" required>
+            <input type="text" id="usuario" placeholder="Usuario" required>
+            <input type="password" id="clave" placeholder="Contraseña" required  minlength="4">
+            <input type="password" id="confirmacion" placeholder="Confirmar Contraseña" required minlength="4">
+            <select id="tipoCuenta" required>
+                <option value="">Selecciona Tipo de Cuenta</option>
+                <option value="ahorros">Cuenta de Ahorros</option>
+                <option value="corriente">Cuenta Corriente</option>
+            </select>
+            <button type="submit" class="btn-filled">Registrarme</button>
+            <button type="button" class="btn-cancel" onclick="window.location.href='index.html'">Volver</button>
+        </form>
+        <div id="mensaje"></div>
+    </div>
+
+    <script type="module">
+        import { registrarCliente } from '../js/Cliente.js';
+
+        document.getElementById('registro-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('id').value;
+            const nombre = document.getElementById('nombre').value;
+            const celular = document.getElementById('celular').value;
+            const usuario = document.getElementById('usuario').value;
+            const clave = document.getElementById('clave').value;
+            const confirmacion = document.getElementById('confirmacion').value;
+            const tipoCuenta = document.getElementById('tipoCuenta').value;
+            
+            
+            const resultado = registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoCuenta);
+            
+            document.getElementById('mensaje').textContent = usuario + ": " + resultado;
+            
+            if (resultado === "Registro exitoso. Ya puedes iniciar sesión.") {
+                
+                document.getElementById('registro-form').reset();
+            
+                setTimeout(() => window.location.href = 'index.html', 2000);
+            }
+        });
+    </script>
+</body>
+</html>

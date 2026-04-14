@@ -12,7 +12,7 @@ export class Cliente {
     #intentosFallidos;
     #bloqueado;
 
-    constructor(id, nombreCompleto, celular, usuario, clave, saldoApertura, tipoCuenta) {
+    constructor(id, nombreCompleto, celular, usuario, clave, tipoCuenta) {
         this.#id = id;
         this.#nombreCompleto = nombreCompleto;
         this.#celular = celular;
@@ -22,12 +22,12 @@ export class Cliente {
         this.#bloqueado = false;
               
        if (tipoCuenta === "ahorros") {
-            this.cuenta = new CuentaAhorros(id, saldoApertura);
+            this.cuenta = new CuentaAhorros(id, 0);
         } else if (tipoCuenta === "corriente") {
-            this.cuenta = new CuentaCorriente(id, saldoApertura);
+            this.cuenta = new CuentaCorriente(id, 0);
         } else {
             
-            this.cuenta = new CuentaAhorros(id, saldoApertura);
+            this.cuenta = new CuentaAhorros(id, 0);
         }
     
     }
@@ -91,7 +91,6 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            saldo: this.cuenta.saldo,
             tipoCuenta: this.cuenta instanceof CuentaAhorros ? "ahorros" : "corriente"
             
         };
@@ -110,7 +109,7 @@ export function cargarCliente() {
     if (datos) {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
-            const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.saldo, c.tipoCuenta);
+            const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.tipoCuenta);
            
             if (c.bloqueado) {
                 cli.forzarBloqueo(); 
@@ -120,14 +119,14 @@ export function cargarCliente() {
     }
 }
 
-export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, saldo, tipoSeleccionado) {
+export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
     if (clave !== confirmacion) return "Las claves no coinciden.";
     
    
     const existe = listaClientes.find(c => c.usuario === usuario);
     if (existe) return "El nombre de usuario ya existe.";
 
-    const nuevo = new Cliente(id, nombre, celular, usuario, clave, parseFloat(saldo), tipoSeleccionado);
+    const nuevo = new Cliente(id, nombre, celular, usuario, clave, tipoSeleccionado);
     listaClientes.push(nuevo);
     guardarCliente();
     return "Registro exitoso. Ya puedes iniciar sesión.";
