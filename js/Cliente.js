@@ -91,6 +91,7 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
+            saldo: this.cuenta.saldo,
             tipoCuenta: this.cuenta instanceof CuentaAhorros ? "ahorros" : "corriente"
             
         };
@@ -111,6 +112,7 @@ export function cargarCliente() {
         listaClientes = crudo.map(c => {
             const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.tipoCuenta);
            
+            cli.cuenta.saldo = c.saldoActual || 0;
             if (c.bloqueado) {
                 cli.forzarBloqueo(); 
             }
@@ -130,6 +132,23 @@ export function registrarCliente(id, nombre, celular, usuario, clave, confirmaci
     listaClientes.push(nuevo);
     guardarCliente();
     return "Registro exitoso. Ya puedes iniciar sesión.";
+}
+
+export function login(usuarioIngresado, claveIngresada) {
+    const cliente = listaClientes.find(c => c.usuario === usuarioIngresado);
+    
+    if (!cliente) {
+        return "❌ El usuario no existe.";
+    }
+
+    const resultado = cliente.autenticar(usuarioIngresado, claveIngresada);
+    
+    if (resultado.includes("✅")) {
+        sessionStorage.setItem("usuarioActivo", JSON.stringify(cliente));
+    }
+    
+    guardarCliente(); 
+    return resultado;
 }
 
 

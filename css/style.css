@@ -128,3 +128,55 @@ main { padding: 40px; overflow-y: auto; }
 .action-btn:hover { background: var(--rosa-cesde); color: white; }
 
 footer { padding: 60px 8%; background: #000; color: #fff; text-align: center; }
+
+.btn-filled { width: 100%; background: var(--rosa-cesde); color: white; border: none; padding: 15px; border-radius: 50px; cursor: pointer; }
+
+/* REGISTRO Estilo */
+.form-container {
+    background: white;
+    padding: 30px;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 350px;
+    text-align: center;
+    margin: 50px auto;
+}
+.form-container input, .form-container select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 50px;
+    border: 1px solid #ddd;
+    outline: none;
+}
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+}
+.button-group button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.btn-filled {
+    background: var(--rosa-cesde);
+    color: white;
+    border: none;
+}
+.btn-cancel {
+    background: none;
+    border: 1px solid #aaa;
+    color: #aaa;
+}
+#mensaje {
+    margin-top: 15px;
+    font-weight: 500;
+}
+#login-mensaje {
+    margin-top: 15px;
+    font-weight: 500;
+}
