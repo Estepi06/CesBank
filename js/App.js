@@ -1,5 +1,6 @@
 import { guardarCliente, cargarCliente, registrarCliente, clientePorUsuario, login } from './Cliente.js';
 
+
 function mostrarDashboard(cliente) {
     document.getElementById('dash-nombre').textContent = cliente.nombreCompleto;
     document.getElementById('dash-saldo').textContent = cliente.cuenta.saldo.toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
@@ -74,4 +75,6 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
         }, 1500);
     }
 });
+
+
 

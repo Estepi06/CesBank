@@ -91,7 +91,7 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            saldo: this.cuenta.saldo,
+            saldoActual: this.cuenta.saldo,
             tipoCuenta: this.cuenta instanceof CuentaAhorros ? "ahorros" : "corriente"
             
         };

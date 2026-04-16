@@ -7,17 +7,24 @@ export class CuentaCorriente extends Cuenta {
         this.sobregiro = 0.20;
     }
 
-    realizarRetiro (monto) {
+    realizarRetiro(monto) {
+        const limite = this.saldo * (1 + this.sobregiro);
 
-        if (monto > this.saldo * (1 + this.sobregiro)) {
-
-            console.log("Monto a retirar excede el saldo disponible y el sobregiro permitido. no puedes retirar. 🙅‍♂️");
-
-            return;
-        }else { 
-        super.realizarRetiro(monto);
+        if (monto > limite) {
+            return {
+                success: false,
+                message: "Monto a retirar excede el saldo disponible y el sobregiro permitido. 🙅‍♂️",
+                limite
+            };
         }
-    }           
+
+        super.realizarRetiro(monto);
+        return {
+            success: true,
+            message: `Retiro exitoso. Se descontaron $${monto.toLocaleString('es-CO')}.`,
+            monto
+        };
+    }
 
 }
 

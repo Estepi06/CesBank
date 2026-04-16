@@ -7,15 +7,24 @@ export class CuentaAhorros extends Cuenta {
         this.tasaInteres = 0.015;
     }
 
-    realizarRetiro (monto) {
+    realizarRetiro(monto) {
+        const totalADescontar = monto + (monto * this.tasaInteres);
 
-        if (monto > this.saldo) {
-            console.log("Monto a retirar excede el saldo disponible. 🙅‍♂️");
-            return;
-        }else {
-        let totalADescontar = monto + (monto * this.tasaInteres);
-        super.realizarRetiro(totalADescontar);
+        if (totalADescontar > this.saldo) {
+            return {
+                success: false,
+                message: "Monto a retirar excede el saldo disponible. 🙅‍♂️",
+                total: totalADescontar
+            };
         }
+
+        super.realizarRetiro(totalADescontar);
+        return {
+            success: true,
+            message: `Retiro exitoso. Se descontaron $${totalADescontar.toLocaleString('es-CO')} (incluye comisión).`,
+            monto,
+            total: totalADescontar
+        };
     }
 
 }

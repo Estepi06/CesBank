@@ -110,15 +110,104 @@
                 </div>
                 <div class="balance-card">
                     <span class="label">Saldo Disponible</span>
-                    <div class="amount"id="dash-saldo">$ 4.500.000</div>
-                    <span class="sub-label">Cuenta de Ahorros •••• 1234</span>
+                    <div class="amount" id="dash-saldo">$ 4.500.000</div>
+                    <span class="sub-label" id="dash-cuenta-tipo">Cuenta de Ahorros •••• 1234</span>
+                    <div class="account-selector">
+                        <label for="select-cuenta-activa">Cuenta activa</label>
+                        <select id="select-cuenta-activa">
+                            <option value="ahorros">Cuenta Ahorros</option>
+                            <option value="corriente">Cuenta Corriente</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="actions">
+                    <button class="action-btn" id="btn-consultar">Consultar Saldo</button>
                     <button class="action-btn" id="btn-retirar">Retirar</button>
                     <button class="action-btn" id="btn-consignar">Consignar</button>
                     <button class="action-btn" id="btn-transferir">Transferir</button>
+                    <button class="action-btn" id="btn-tarjeta">Tarjeta Crédito</button>
                 </div>
+                <div id="mensaje-general" style="margin-top: 10px; font-size: 14px;"></div>
             </main>
+        </div>
+    </div>
+
+    <!-- Modal Retirar -->
+    <div id="modal-retirar" class="modal-view">
+        <div class="form-box">
+            <h2>Retirar Dinero</h2>
+            <form id="form-retirar">
+                <input type="number" id="monto-retirar" placeholder="Monto a retirar" required min="1" step="0.01">
+                <div id="mensaje-retiro" style="margin: 10px 0; font-size: 14px;"></div>
+                <div class="button-group">
+                    <button type="submit" class="btn-filled">Retirar</button>
+                    <button type="button" class="btn-cancel" onclick="document.getElementById('modal-retirar').classList.remove('active')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-consignar" class="modal-view">
+        <div class="form-box">
+            <h2>Consign Dinero</h2>
+            <form id="form-consignar">
+                <input type="number" id="monto-consignar" placeholder="Monto a consignar" required min="1" step="0.01">
+                <div id="mensaje-consignar" style="margin: 10px 0; font-size: 14px;"></div>
+                <div class="button-group">
+                    <button type="submit" class="btn-filled">Consignar</button>
+                    <button type="button" class="btn-cancel" onclick="document.getElementById('modal-consignar').classList.remove('active')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-transferir" class="modal-view">
+        <div class="form-box">
+            <h2>Transferir Dinero</h2>
+            <form id="form-transferir">
+                <label for="transferir-origen">Cuenta Origen</label>
+                <select id="transferir-origen" required>
+                    <option value="ahorros">Cuenta Ahorros</option>
+                    <option value="corriente">Cuenta Corriente</option>
+                </select>
+                <input type="text" id="transferir-usuario" placeholder="Usuario destino" required>
+                <label for="transferir-tipo-cuenta">Cuenta Destino</label>
+                <select id="transferir-tipo-cuenta" required>
+                    <option value="ahorros">Cuenta Ahorros</option>
+                    <option value="corriente">Cuenta Corriente</option>
+                </select>
+                <input type="number" id="transferir-monto" placeholder="Monto a transferir" required min="1" step="0.01">
+                <div id="mensaje-transferir" style="margin: 10px 0; font-size: 14px;"></div>
+                <div class="button-group">
+                    <button type="submit" class="btn-filled">Transferir</button>
+                    <button type="button" class="btn-cancel" onclick="document.getElementById('modal-transferir').classList.remove('active')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-tarjeta" class="modal-view">
+        <div class="form-box">
+            <h2>Tarjeta de Crédito</h2>
+            <div class="card-summary" style="margin-bottom: 16px; font-size: 14px;">
+                <p id="tarjeta-deuda">Deuda actual: $0</p>
+                <p id="tarjeta-cupo">Cupo disponible: $0</p>
+            </div>
+            <form id="form-tarjeta-compra">
+                <input type="number" id="monto-compra" placeholder="Monto de compra" required min="1" step="0.01">
+                <input type="number" id="cuotas-compra" placeholder="Número de cuotas" required min="1" step="1" value="1">
+                <div class="button-group">
+                    <button type="submit" class="btn-filled">Realizar Compra</button>
+                </div>
+            </form>
+            <form id="form-tarjeta-pago" style="margin-top: 16px;">
+                <input type="number" id="monto-pago" placeholder="Monto de pago" required min="1" step="0.01">
+                <div class="button-group">
+                    <button type="submit" class="btn-filled">Pagar Tarjeta</button>
+                </div>
+            </form>
+            <div id="mensaje-tarjeta" style="margin: 10px 0; font-size: 14px;"></div>
+            <button type="button" class="btn-cancel" onclick="document.getElementById('modal-tarjeta').classList.remove('active')">Cerrar</button>
         </div>
     </div>
 
@@ -128,5 +217,6 @@
     <script type="module" src="../js/TarjetaCredito.js"></script>
     <script type="module" src="../js/Cliente.js"></script>
     <script type="module" src="../js/App.js"></script>
+    <script type="module" src="../js/Dashboard.js"></script>
 </body>
 </html>
