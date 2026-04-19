@@ -97,36 +97,57 @@
         <div class="dashboard">
             <aside>
                 <div class="dash-logo">CesBank</div>
-                <a href="#" class="nav-item active">Mi Perfil</a>
-                <a href="#" class="nav-item">Mis Cuentas</a>
-                <a href="#" class="nav-item">Movimientos</a>
-                <a href="#" class="nav-item">Configuración</a>
-                <a href="#" onclick="location.reload()" class="nav-item btn-logout">Cerrar Sesión</a>
+                <a href="#" class="nav-item active" data-target="perfil-section">Mi Perfil</a>
+                <a href="#" class="nav-item" data-target="productos-section">Mis Productos</a>
+                <a href="#" class="nav-item" data-target="movimientos-section">Movimientos</a>
+                <a href="#" class="nav-item" data-target="configuracion-section">Configuración</a>
+                <a href="#" onclick="cerrarSesion(); return false;" class="nav-item btn-logout">Cerrar Sesión</a>
             </aside>
             <main>
-                <div class="header-dash">
-                    <h2>Hola, <b id="dash-nombre">USER</b> bienvenido 💸</h2>
-                    <div class="user-avatar"></div>
+                <div id="perfil-section" class="section active">
+                    <div class="header-dash">
+                        <h2>Hola, <b id="dash-nombre">USER</b> bienvenido 💸</h2>
+                        <div class="user-avatar"></div>
+                    </div>
+                    <div class="balance-card">
+                        <span class="label">Saldo Disponible</span>
+                        <div class="amount" id="dash-saldo">$ 4.500.000</div>
+                        <span class="sub-label" id="dash-cuenta-tipo">Cuenta de Ahorros •••• 1234</span>
+                        <div class="account-selector">
+                            <label for="select-cuenta-activa">Cuenta activa</label>
+                            <select id="select-cuenta-activa">
+                                <option value="ahorros">Cuenta Ahorros</option>
+                                <option value="corriente">Cuenta Corriente</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="action-btn" id="btn-retirar">Retirar</button>
+                        <button class="action-btn" id="btn-consignar">Consignar</button>
+                        <button class="action-btn" id="btn-transferir">Transferir</button>
+                        <button class="action-btn" id="btn-tarjeta">Tarjeta Crédito</button>
+                    </div>
+                    <div id="mensaje-general" style="margin-top: 10px; font-size: 14px;"></div>
                 </div>
-                <div class="balance-card">
-                    <span class="label">Saldo Disponible</span>
-                    <div class="amount" id="dash-saldo">$ 4.500.000</div>
-                    <span class="sub-label" id="dash-cuenta-tipo">Cuenta de Ahorros •••• 1234</span>
-                    <div class="account-selector">
-                        <label for="select-cuenta-activa">Cuenta activa</label>
-                        <select id="select-cuenta-activa">
-                            <option value="ahorros">Cuenta Ahorros</option>
-                            <option value="corriente">Cuenta Corriente</option>
-                        </select>
+
+                <div id="productos-section" class="section">
+                    <h2>Mis Productos</h2>
+                    <div class="productos-list">
+                        <div class="producto-item" id="producto-ahorros-card"></div>
+                        <div class="producto-item" id="producto-corriente-card"></div>
+                        <div class="producto-item" id="producto-tarjeta-card"></div>
                     </div>
                 </div>
-                <div class="actions">
-                    <button class="action-btn" id="btn-retirar">Retirar</button>
-                    <button class="action-btn" id="btn-consignar">Consignar</button>
-                    <button class="action-btn" id="btn-transferir">Transferir</button>
-                    <button class="action-btn" id="btn-tarjeta">Tarjeta Crédito</button>
+
+                <div id="movimientos-section" class="section">
+                    <h2>Historial de Movimientos</h2>
+                    <div id="lista-movimientos">
+                        <!-- Movimientos se cargarán aquí -->
+                    </div>
                 </div>
-                <div id="mensaje-general" style="margin-top: 10px; font-size: 14px;"></div>
+
+                <div id="configuracion-section" class="section">
+                </div>
             </main>
         </div>
     </div>
@@ -163,8 +184,12 @@
     <div id="modal-transferir" class="modal-view">
         <div class="form-box">
             <h2>Transferir Dinero</h2>
+            <div id="transferir-cuenta-origen-info" style="background: #f5f5f5; padding: 12px; border-radius: 15px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
+                <p style="margin: 5px 0; color: #666;">Tu número de cuenta origen:</p>
+                <p id="transferir-numero-completo" style="margin: 5px 0; font-weight: bold; color: #E5007E; letter-spacing: 1px; font-size: 1.1rem;">••••  ••••</p>
+            </div>
             <form id="form-transferir">
-                <label for="transferir-origen">Cuenta Origen</label>
+                <label for="transferir-origen">Cuenta de Origen</label>
                 <select id="transferir-origen" required>
                     <option value="ahorros">Cuenta Ahorros</option>
                     <option value="corriente">Cuenta Corriente</option>
@@ -174,6 +199,7 @@
                 <select id="transferir-tipo-cuenta" required>
                     <option value="ahorros">Cuenta Ahorros</option>
                     <option value="corriente">Cuenta Corriente</option>
+                    <option value="tarjeta">Pagar Tarjeta de Crédito</option>
                 </select>
                 <input type="number" id="transferir-monto" placeholder="Monto a transferir" required min="1" step="0.01">
                 <div id="mensaje-transferir" style="margin: 10px 0; font-size: 14px;"></div>
@@ -215,7 +241,7 @@
     <script src="../js/CuentaCorriente.js"></script>
     <script src="../js/TarjetaCredito.js"></script>
     <script src="../js/Cliente.js"></script>
-    <script src="../js/App.js"></script>
     <script src="../js/Dashboard.js"></script>
+    <script src="../js/App.js"></script>
 </body>
 </html>

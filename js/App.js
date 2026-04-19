@@ -1,6 +1,14 @@
+function cerrarSesion() {
+    sessionStorage.removeItem('usuarioActivo');
+    window.location.reload();
+}
+
 function mostrarDashboard(cliente) {
+    if (!cliente) return;
     document.getElementById('dash-nombre').textContent = cliente.nombreCompleto;
-    document.getElementById('dash-saldo').textContent = cliente.cuenta.saldo.toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
+    if (cliente.cuenta && cliente.cuenta.saldo !== undefined) {
+        document.getElementById('dash-saldo').textContent = cliente.cuenta.saldo.toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
+    }
 }
 
 function mostrarMensaje(elemento, texto, color) {
@@ -63,7 +71,9 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
         const cliente = window.clientePorUsuario(usuario);
         if (cliente) {
             mostrarDashboard(cliente);
-            window.actualizarDashboard();
+            if (typeof window.actualizarDashboard === 'function') {
+                window.actualizarDashboard();
+            }
         }
         setTimeout(() => {
             document.getElementById('login-view').classList.remove('active');
@@ -73,14 +83,14 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
         }, 1500);
     }
 });
-
-// Verificar si hay una sesión activa al cargar la página
 const usuarioActivo = JSON.parse(sessionStorage.getItem('usuarioActivo'));
 if (usuarioActivo) {
     const cliente = window.clientePorUsuario(usuarioActivo.usuario);
     if (cliente) {
         mostrarDashboard(cliente);
-        window.actualizarDashboard();
+        if (typeof window.actualizarDashboard === 'function') {
+            window.actualizarDashboard();
+        }
         document.getElementById('login-view').classList.remove('active');
         document.getElementById('landing-view').classList.remove('active');
         document.getElementById('main-nav').style.display = 'none';
