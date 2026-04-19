@@ -1,6 +1,4 @@
-import { Cuenta } from "./Cuenta.js";
-
-export class TarjetaCredito extends Cuenta {
+class TarjetaCredito extends window.Cuenta {
 
     constructor(numeroCuenta, cupo) {
         super(numeroCuenta, 0);
@@ -94,4 +92,6 @@ export class TarjetaCredito extends Cuenta {
         };
     }
 }
+
+window.TarjetaCredito = TarjetaCredito;
 

@@ -1,12 +1,12 @@
-import { clientePorUsuario, guardarCliente } from './Cliente.js';
+// import { clientePorUsuario, guardarCliente } from './Cliente.js';
 
-const usuarioActivo = JSON.parse(sessionStorage.getItem('usuarioActivo'));
+const usuarioSesion = JSON.parse(sessionStorage.getItem('usuarioActivo'));
 
-if (!usuarioActivo) {
+if (!usuarioSesion) {
     window.location.href = 'index.html';
 }
 
-const clienteLogueado = clientePorUsuario(usuarioActivo.usuario);
+const clienteLogueado = window.clientePorUsuario(usuarioSesion.usuario);
 
 if (!clienteLogueado) {
     window.location.href = 'index.html';
@@ -57,7 +57,7 @@ function inicializarCuentaActiva() {
     selectCuenta.value = clienteLogueado.tipoCuentaActiva;
     selectCuenta.addEventListener('change', (event) => {
         clienteLogueado.seleccionarCuenta(event.target.value);
-        guardarCliente();
+        window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
     });
@@ -97,7 +97,7 @@ function inicializarEventos() {
             return;
         }
 
-        guardarCliente();
+        window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
         mostrarMensaje(mensajeDiv, `✅ ${resultadoRetiro.message} Nuevo saldo: ${formatearMoneda(clienteLogueado.cuenta.saldo)}.`, 'green');
@@ -124,7 +124,7 @@ function inicializarEventos() {
         }
 
         const resultadoConsignacion = clienteLogueado.cuenta.realizarConsignacion(monto);
-        guardarCliente();
+        window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
         mostrarMensaje(mensajeDiv, `✅ ${resultadoConsignacion.message} Nuevo saldo: ${formatearMoneda(clienteLogueado.cuenta.saldo)}.`, 'green');
@@ -186,7 +186,7 @@ function inicializarEventos() {
         }
 
         cuentaDestino.realizarDeposito(monto);
-        guardarCliente();
+        window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
 
@@ -223,7 +223,7 @@ function inicializarEventos() {
             return;
         }
 
-        guardarCliente();
+        window.guardarCliente();
         mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
         actualizarTarjetaUI();
     });
@@ -244,7 +244,7 @@ function inicializarEventos() {
             return;
         }
 
-        guardarCliente();
+        window.guardarCliente();
         mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
         actualizarTarjetaUI();
     });

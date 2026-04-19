@@ -1,9 +1,4 @@
-﻿import { Cuenta } from './Cuenta.js';
-import { CuentaAhorros } from './CuentaAhorros.js';
-import { CuentaCorriente } from './CuentaCorriente.js';
-import { TarjetaCredito } from './TarjetaCredito.js';
-
-export class Cliente {
+﻿class Cliente {
     #id;
     #nombreCompleto;
     #celular;
@@ -22,13 +17,13 @@ export class Cliente {
         this.#bloqueado = false;
 
         this.cuentas = {
-            ahorros: new CuentaAhorros(id, 0),
-            corriente: new CuentaCorriente(id, 0)
+            ahorros: new window.CuentaAhorros(id, 0),
+            corriente: new window.CuentaCorriente(id, 0)
         };
 
         this.tipoCuenta = tipoCuenta === 'corriente' ? 'corriente' : 'ahorros';
         this.cuenta = this.cuentas[this.tipoCuenta];
-        this.tarjetaCredito = new TarjetaCredito(id, 2000000);
+        this.tarjetaCredito = new window.TarjetaCredito(id, 2000000);
     }
 
     get id() {
@@ -124,11 +119,11 @@ export class Cliente {
 
 let listaClientes = [];
 
-export function guardarCliente() {
+function guardarCliente() {
     localStorage.setItem('usuarios_MiPlata', JSON.stringify(listaClientes));
 }
 
-export function cargarCliente() {
+function cargarCliente() {
     const datos = localStorage.getItem('usuarios_MiPlata');
     if (datos) {
         const crudo = JSON.parse(datos);
@@ -152,7 +147,7 @@ export function cargarCliente() {
     }
 }
 
-export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
+function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
     if (clave !== confirmacion) return 'Las claves no coinciden.';
 
     const existe = listaClientes.find(c => c.usuario === usuario);
@@ -164,7 +159,7 @@ export function registrarCliente(id, nombre, celular, usuario, clave, confirmaci
     return 'Registro exitoso. Ya puedes iniciar sesión.';
 }
 
-export function login(usuarioIngresado, claveIngresada) {
+function login(usuarioIngresado, claveIngresada) {
     const cliente = listaClientes.find(c => c.usuario === usuarioIngresado);
     if (!cliente) {
         return '❌ El usuario no existe.';
@@ -179,8 +174,15 @@ export function login(usuarioIngresado, claveIngresada) {
     return resultado;
 }
 
-export function clientePorUsuario(usuario) {
+function clientePorUsuario(usuario) {
     return listaClientes.find(c => c.usuario === usuario);
 }
+
+window.Cliente = Cliente;
+window.guardarCliente = guardarCliente;
+window.cargarCliente = cargarCliente;
+window.registrarCliente = registrarCliente;
+window.login = login;
+window.clientePorUsuario = clientePorUsuario;
 
 cargarCliente();

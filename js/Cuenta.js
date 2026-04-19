@@ -1,4 +1,4 @@
-export class Cuenta {
+class Cuenta {
 
     #numeroCuenta;
     #saldo;
@@ -44,3 +44,5 @@ export class Cuenta {
         };
     }
 }
+
+window.Cuenta = Cuenta;

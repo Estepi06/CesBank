@@ -1,6 +1,3 @@
-import { guardarCliente, cargarCliente, registrarCliente, clientePorUsuario, login } from './Cliente.js';
-
-
 function mostrarDashboard(cliente) {
     document.getElementById('dash-nombre').textContent = cliente.nombreCompleto;
     document.getElementById('dash-saldo').textContent = cliente.cuenta.saldo.toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
@@ -40,7 +37,7 @@ document.getElementById('registro-form').addEventListener('submit', (event) => {
         return;
     }
 
-    const resultado = registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoCuenta);
+    const resultado = window.registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoCuenta);
     mostrarMensaje(mensajeDiv, resultado, resultado.includes('Registro exitoso') ? 'green' : 'red');
 
     if (resultado === "Registro exitoso. Ya puedes iniciar sesión.") {
@@ -59,11 +56,11 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
     const clave = document.getElementById('login-clave').value;
     const mensajeDiv = document.getElementById('login-mensaje');
 
-    const resultado = login(usuario, clave);
+    const resultado = window.login(usuario, clave);
     mostrarMensaje(mensajeDiv, resultado, resultado.includes('✅') ? 'green' : 'red');
 
     if (resultado.includes('✅')) {
-        const cliente = clientePorUsuario(usuario);
+        const cliente = window.clientePorUsuario(usuario);
         if (cliente) {
             mostrarDashboard(cliente);
         }
@@ -75,6 +72,19 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
         }, 1500);
     }
 });
+
+// Verificar si hay una sesión activa al cargar la página
+const usuarioActivo = JSON.parse(sessionStorage.getItem('usuarioActivo'));
+if (usuarioActivo) {
+    const cliente = window.clientePorUsuario(usuarioActivo.usuario);
+    if (cliente) {
+        mostrarDashboard(cliente);
+        document.getElementById('login-view').classList.remove('active');
+        document.getElementById('landing-view').classList.remove('active');
+        document.getElementById('main-nav').style.display = 'none';
+        document.getElementById('dashboard-view').classList.add('active');
+    }
+}
 
 
 
