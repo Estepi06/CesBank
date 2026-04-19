@@ -63,6 +63,7 @@ document.getElementById('form-login').addEventListener('submit', (event) => {
         const cliente = window.clientePorUsuario(usuario);
         if (cliente) {
             mostrarDashboard(cliente);
+            window.actualizarDashboard();
         }
         setTimeout(() => {
             document.getElementById('login-view').classList.remove('active');
@@ -79,6 +80,7 @@ if (usuarioActivo) {
     const cliente = window.clientePorUsuario(usuarioActivo.usuario);
     if (cliente) {
         mostrarDashboard(cliente);
+        window.actualizarDashboard();
         document.getElementById('login-view').classList.remove('active');
         document.getElementById('landing-view').classList.remove('active');
         document.getElementById('main-nav').style.display = 'none';

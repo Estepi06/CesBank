@@ -1,15 +1,11 @@
+(function() {
 // import { clientePorUsuario, guardarCliente } from './Cliente.js';
 
+let clienteLogueado = null;
+
 const usuarioSesion = JSON.parse(sessionStorage.getItem('usuarioActivo'));
-
-if (!usuarioSesion) {
-    window.location.href = 'index.html';
-}
-
-const clienteLogueado = window.clientePorUsuario(usuarioSesion.usuario);
-
-if (!clienteLogueado) {
-    window.location.href = 'index.html';
+if (usuarioSesion) {
+    clienteLogueado = window.clientePorUsuario(usuarioSesion.usuario);
 }
 
 function formatearMoneda(valor) {
@@ -23,6 +19,7 @@ function mostrarMensaje(elemento, texto, color) {
 }
 
 function refrescarUI() {
+    if (!clienteLogueado) return;
     const saldoElemento = document.getElementById('dash-saldo');
     const cuentaTipoElemento = document.getElementById('dash-cuenta-tipo');
 
@@ -39,6 +36,7 @@ function refrescarUI() {
 }
 
 function actualizarTarjetaUI() {
+    if (!clienteLogueado) return;
     const deudaElemento = document.getElementById('tarjeta-deuda');
     const cupoElemento = document.getElementById('tarjeta-cupo');
 
@@ -51,11 +49,13 @@ function actualizarTarjetaUI() {
 }
 
 function inicializarCuentaActiva() {
+    if (!clienteLogueado) return;
     const selectCuenta = document.getElementById('select-cuenta-activa');
     if (!selectCuenta) return;
 
     selectCuenta.value = clienteLogueado.tipoCuentaActiva;
     selectCuenta.addEventListener('change', (event) => {
+        if (!clienteLogueado) return;
         clienteLogueado.seleccionarCuenta(event.target.value);
         window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
@@ -64,6 +64,7 @@ function inicializarCuentaActiva() {
 }
 
 function obtenerCuentaOrigen(tipo) {
+    if (!clienteLogueado) return null;
     return clienteLogueado.cuentas[tipo];
 }
 
@@ -74,6 +75,7 @@ function obtenerCuentaDestino(destinoCliente, tipo) {
 function inicializarEventos() {
 
     document.getElementById('btn-retirar').addEventListener('click', () => {
+        if (!clienteLogueado) return;
         document.getElementById('modal-retirar').classList.add('active');
         document.getElementById('monto-retirar').value = '';
         mostrarMensaje(document.getElementById('mensaje-retiro'), '', 'inherit');
@@ -81,6 +83,7 @@ function inicializarEventos() {
 
     document.getElementById('form-retirar').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!clienteLogueado) return;
 
         const monto = parseFloat(document.getElementById('monto-retirar').value);
         const mensajeDiv = document.getElementById('mensaje-retiro');
@@ -108,6 +111,7 @@ function inicializarEventos() {
     });
 
     document.getElementById('btn-consignar').addEventListener('click', () => {
+        if (!clienteLogueado) return;
         document.getElementById('modal-consignar').classList.add('active');
         document.getElementById('monto-consignar').value = '';
         mostrarMensaje(document.getElementById('mensaje-consignar'), '', 'inherit');
@@ -115,6 +119,7 @@ function inicializarEventos() {
 
     document.getElementById('form-consignar').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!clienteLogueado) return;
         const monto = parseFloat(document.getElementById('monto-consignar').value);
         const mensajeDiv = document.getElementById('mensaje-consignar');
 
@@ -135,6 +140,7 @@ function inicializarEventos() {
     });
 
     document.getElementById('btn-transferir').addEventListener('click', () => {
+        if (!clienteLogueado) return;
         document.getElementById('modal-transferir').classList.add('active');
         document.getElementById('transferir-usuario').value = '';
         document.getElementById('transferir-monto').value = '';
@@ -145,6 +151,7 @@ function inicializarEventos() {
 
     document.getElementById('form-transferir').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!clienteLogueado) return;
 
         const usuarioDestino = document.getElementById('transferir-usuario').value.trim();
         const tipoOrigen = document.getElementById('transferir-origen').value;
@@ -166,7 +173,7 @@ function inicializarEventos() {
         }
 
         const cuentaOrigen = obtenerCuentaOrigen(tipoOrigen);
-        const clienteDestino = clientePorUsuario(usuarioDestino);
+        const clienteDestino = window.clientePorUsuario(usuarioDestino);
 
         if (!clienteDestino) {
             mostrarMensaje(mensajeDiv, '❌ Usuario destino no encontrado.', 'red');
@@ -198,6 +205,7 @@ function inicializarEventos() {
     });
 
     document.getElementById('btn-tarjeta').addEventListener('click', () => {
+        if (!clienteLogueado) return;
         document.getElementById('modal-tarjeta').classList.add('active');
         document.getElementById('monto-compra').value = '';
         document.getElementById('cuotas-compra').value = '1';
@@ -208,6 +216,7 @@ function inicializarEventos() {
 
     document.getElementById('form-tarjeta-compra').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!clienteLogueado) return;
         const monto = parseFloat(document.getElementById('monto-compra').value);
         const cuotas = parseInt(document.getElementById('cuotas-compra').value, 10);
         const mensajeDiv = document.getElementById('mensaje-tarjeta');
@@ -230,6 +239,7 @@ function inicializarEventos() {
 
     document.getElementById('form-tarjeta-pago').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (!clienteLogueado) return;
         const monto = parseFloat(document.getElementById('monto-pago').value);
         const mensajeDiv = document.getElementById('mensaje-tarjeta');
 
@@ -253,5 +263,15 @@ function inicializarEventos() {
 inicializarCuentaActiva();
 refrescarUI();
 inicializarEventos();
+
+window.actualizarDashboard = function() {
+    const usuarioSesion = JSON.parse(sessionStorage.getItem('usuarioActivo'));
+    if (usuarioSesion) {
+        clienteLogueado = window.clientePorUsuario(usuarioSesion.usuario);
+        refrescarUI();
+        inicializarCuentaActiva();
+    }
+};
+})();
 
 
