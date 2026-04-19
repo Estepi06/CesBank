@@ -72,10 +72,6 @@ function obtenerCuentaDestino(destinoCliente, tipo) {
 }
 
 function inicializarEventos() {
-    document.getElementById('btn-consultar').addEventListener('click', () => {
-        refrescarUI();
-        mostrarMensaje(document.getElementById('mensaje-general'), `Saldo actual ${formatearMoneda(clienteLogueado.cuenta.saldo)} en ${clienteLogueado.tipoCuentaActiva === 'corriente' ? 'Cuenta Corriente' : 'Cuenta Ahorros'}.`, 'green');
-    });
 
     document.getElementById('btn-retirar').addEventListener('click', () => {
         document.getElementById('modal-retirar').classList.add('active');
