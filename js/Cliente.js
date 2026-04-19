@@ -1,9 +1,4 @@
-import { Cuenta } from './Cuenta.js';
-import { CuentaAhorros } from './CuentaAhorros.js';
-import { CuentaCorriente } from './CuentaCorriente.js';
-import { TarjetaCredito } from './TarjetaCredito.js';
-
-export class Cliente {
+﻿class Cliente {
     #id;
     #nombreCompleto;
     #celular;
@@ -20,24 +15,44 @@ export class Cliente {
         this.#clave = clave;
         this.#intentosFallidos = 0;
         this.#bloqueado = false;
-              
-       if (tipoCuenta === "ahorros") {
-            this.cuenta = new CuentaAhorros(id, 0);
-        } else if (tipoCuenta === "corriente") {
-            this.cuenta = new CuentaCorriente(id, 0);
-        } else {
-            
-            this.cuenta = new CuentaAhorros(id, 0);
-        }
-    
+
+        this.cuentas = {
+            ahorros: new window.CuentaAhorros(id, 0),
+            corriente: new window.CuentaCorriente(id, 0)
+        };
+
+        this.tipoCuenta = tipoCuenta === 'corriente' ? 'corriente' : 'ahorros';
+        this.cuenta = this.cuentas[this.tipoCuenta];
+        this.tarjetaCredito = new window.TarjetaCredito(id, 2000000);
     }
 
-    get id() { return this.#id; }
-    get nombreCompleto() { return this.#nombreCompleto; }
-    get usuario() { return this.#usuario; }
-    get bloqueado() { return this.#bloqueado; }
+    get id() {
+        return this.#id;
+    }
 
-    
+    get nombreCompleto() {
+        return this.#nombreCompleto;
+    }
+
+    get usuario() {
+        return this.#usuario;
+    }
+
+    get bloqueado() {
+        return this.#bloqueado;
+    }
+
+    get tipoCuentaActiva() {
+        return this.tipoCuenta;
+    }
+
+    seleccionarCuenta(tipoCuenta) {
+        if (this.cuentas[tipoCuenta]) {
+            this.tipoCuenta = tipoCuenta;
+            this.cuenta = this.cuentas[tipoCuenta];
+        }
+    }
+
     forzarBloqueo() {
         this.#bloqueado = true;
         this.#intentosFallidos = 3;
@@ -45,7 +60,7 @@ export class Cliente {
 
     autenticar(usuarioIngresado, claveIngresada) {
         if (this.#bloqueado) {
-            return "🚨 Cuenta bloqueada. Por favor, comunicate con tu banco.";
+            return '🚨 Cuenta bloqueada. Por favor, comunicate con tu banco.';
         }
 
         if (this.#usuario === usuarioIngresado && this.#clave === claveIngresada) {
@@ -55,7 +70,7 @@ export class Cliente {
             this.#intentosFallidos++;
             if (this.#intentosFallidos >= 3) {
                 this.#bloqueado = true;
-                return "❌ Cuenta bloqueada tras 3 intentos fallidos.";
+                return '❌ Cuenta bloqueada tras 3 intentos fallidos.';
             }
             return `⚠️ Usuario o contraseña incorrectos. Intentos restantes: ${3 - this.#intentosFallidos}`;
         }
@@ -64,22 +79,22 @@ export class Cliente {
     editarPerfil(nuevoNombre, nuevoCelular) {
         this.#nombreCompleto = nuevoNombre;
         this.#celular = nuevoCelular;
-        guardarCliente(); 
-        return "Datos actualizados exitosamente.";
+        guardarCliente();
+        return 'Datos actualizados exitosamente.';
     }
 
     eliminarUsuario(claveConfirmacion) {
         if (claveConfirmacion !== this.#clave) {
-            return "Clave incorrecta. No se pudo eliminar el usuario.";
+            return 'Clave incorrecta. No se pudo eliminar el usuario.';
         }
 
         const indice = listaClientes.findIndex(cliente => cliente.id === this.#id);
         if (indice !== -1) {
             listaClientes.splice(indice, 1);
-            guardarCliente();   
-            return "Usuario eliminado exitosamente.";
+            guardarCliente();
+            return 'Usuario eliminado exitosamente.';
         }
-        return "Usuario no encontrado.";
+        return 'Usuario no encontrado.';
     }
 
     toJSON() {
@@ -91,68 +106,83 @@ export class Cliente {
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            saldo: this.cuenta.saldo,
-            tipoCuenta: this.cuenta instanceof CuentaAhorros ? "ahorros" : "corriente"
-            
+            saldoAhorros: this.cuentas.ahorros.saldo,
+            saldoCorriente: this.cuentas.corriente.saldo,
+            tipoCuenta: this.tipoCuenta,
+            tarjeta: {
+                cupo: this.tarjetaCredito.cupo,
+                deuda: this.tarjetaCredito.deuda
+            }
         };
     }
 }
 
-
 let listaClientes = [];
 
-export function guardarCliente() {
-    localStorage.setItem("usuarios_MiPlata", JSON.stringify(listaClientes));
+function guardarCliente() {
+    localStorage.setItem('usuarios_MiPlata', JSON.stringify(listaClientes));
 }
 
-export function cargarCliente() {
-    const datos = localStorage.getItem("usuarios_MiPlata");
+function cargarCliente() {
+    const datos = localStorage.getItem('usuarios_MiPlata');
     if (datos) {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
             const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.tipoCuenta);
-           
-            cli.cuenta.saldo = c.saldoActual || 0;
+            cli.cuentas.ahorros.saldo = c.saldoAhorros || 0;
+            cli.cuentas.corriente.saldo = c.saldoCorriente || 0;
+            cli.tipoCuenta = c.tipoCuenta || 'ahorros';
+            cli.cuenta = cli.cuentas[cli.tipoCuenta];
+
+            if (c.tarjeta) {
+                cli.tarjetaCredito.cupo = c.tarjeta.cupo || 2000000;
+                cli.tarjetaCredito.deuda = c.tarjeta.deuda || 0;
+            }
+
             if (c.bloqueado) {
-                cli.forzarBloqueo(); 
+                cli.forzarBloqueo();
             }
             return cli;
         });
     }
 }
 
-export function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
-    if (clave !== confirmacion) return "Las claves no coinciden.";
-    
-   
+function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
+    if (clave !== confirmacion) return 'Las claves no coinciden.';
+
     const existe = listaClientes.find(c => c.usuario === usuario);
-    if (existe) return "El nombre de usuario ya existe.";
+    if (existe) return 'El nombre de usuario ya existe.';
 
     const nuevo = new Cliente(id, nombre, celular, usuario, clave, tipoSeleccionado);
     listaClientes.push(nuevo);
     guardarCliente();
-    return "Registro exitoso. Ya puedes iniciar sesión.";
+    return 'Registro exitoso. Ya puedes iniciar sesión.';
 }
 
-export function login(usuarioIngresado, claveIngresada) {
+function login(usuarioIngresado, claveIngresada) {
     const cliente = listaClientes.find(c => c.usuario === usuarioIngresado);
-    
     if (!cliente) {
-        return "❌ El usuario no existe.";
+        return '❌ El usuario no existe.';
     }
 
     const resultado = cliente.autenticar(usuarioIngresado, claveIngresada);
-    
-    if (resultado.includes("✅")) {
-        sessionStorage.setItem("usuarioActivo", JSON.stringify(cliente));
+    if (resultado.includes('✅')) {
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(cliente));
     }
-    
-    guardarCliente(); 
+
+    guardarCliente();
     return resultado;
 }
 
-export function clientePorUsuario(usuario) {
+function clientePorUsuario(usuario) {
     return listaClientes.find(c => c.usuario === usuario);
 }
+
+window.Cliente = Cliente;
+window.guardarCliente = guardarCliente;
+window.cargarCliente = cargarCliente;
+window.registrarCliente = registrarCliente;
+window.login = login;
+window.clientePorUsuario = clientePorUsuario;
 
 cargarCliente();
