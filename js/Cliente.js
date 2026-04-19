@@ -16,14 +16,55 @@
         this.#intentosFallidos = 0;
         this.#bloqueado = false;
 
-        this.cuentas = {
-            ahorros: new window.CuentaAhorros(id, 0),
-            corriente: new window.CuentaCorriente(id, 0)
-        };
+        this.cuentas = {};
+        if (tipoCuenta === 'corriente' && typeof window.CuentaCorriente !== 'undefined') {
+            this.cuentas.corriente = new window.CuentaCorriente(this.generarNumeroCuenta('corriente'), 0);
+        } else if (tipoCuenta === 'ahorros' && typeof window.CuentaAhorros !== 'undefined') {
+            this.cuentas.ahorros = new window.CuentaAhorros(this.generarNumeroCuenta('ahorros'), 0);
+        }
 
-        this.tipoCuenta = tipoCuenta === 'corriente' ? 'corriente' : 'ahorros';
-        this.cuenta = this.cuentas[this.tipoCuenta];
-        this.tarjetaCredito = new window.TarjetaCredito(id, 2000000);
+        this.tipoCuenta = tipoCuenta || (this.cuentas.ahorros ? 'ahorros' : this.cuentas.corriente ? 'corriente' : '');
+        this.cuenta = this.cuentas[this.tipoCuenta] || null;
+        this.tarjetaCredito = null;
+        this.movimientos = [];
+    }
+
+    get tieneAhorros() { return Boolean(this.cuentas.ahorros); }
+    get tieneCorriente() { return Boolean(this.cuentas.corriente); }
+    get tieneTarjeta() { return Boolean(this.tarjetaCredito); }
+
+    abrirCuentaAhorros() {
+        if (!this.tieneAhorros && typeof window.CuentaAhorros !== 'undefined') {
+            this.cuentas.ahorros = new window.CuentaAhorros(this.generarNumeroCuenta('ahorros'), 0);
+            if (!this.cuenta) { this.tipoCuenta = 'ahorros'; this.cuenta = this.cuentas.ahorros; }
+        }
+    }
+
+    abrirCuentaCorriente() {
+        if (!this.tieneCorriente && typeof window.CuentaCorriente !== 'undefined') {
+            this.cuentas.corriente = new window.CuentaCorriente(this.generarNumeroCuenta('corriente'), 0);
+            if (!this.cuenta) { this.tipoCuenta = 'corriente'; this.cuenta = this.cuentas.corriente; }
+        }
+    }
+
+    obtenerTarjetaCredito() {
+        if (!this.tieneTarjeta && typeof window.TarjetaCredito !== 'undefined') {
+            this.tarjetaCredito = new window.TarjetaCredito(this.generarNumeroCuenta('tarjeta'), 2000000);
+        }
+        return this.tarjetaCredito;
+    }
+
+    generarNumeroCuenta(tipo) {
+        const raw = String(this.#id);
+        const numeros = raw.match(/\d+/g)?.join('') || raw;
+        const base = numeros.length >= 8 ? numeros.slice(-8) : numeros.padStart(8, '0');
+        if (tipo === 'corriente') {
+            return `${base}02`;
+        }
+        if (tipo === 'tarjeta') {
+            return `${base}CC`;
+        }
+        return `${base}01`;
     }
 
     get id() {
@@ -51,6 +92,16 @@
             this.tipoCuenta = tipoCuenta;
             this.cuenta = this.cuentas[tipoCuenta];
         }
+    }
+
+    agregarMovimiento(tipo, monto, cuentaTipo, descripcion = '') {
+        this.movimientos.push({
+            tipo,
+            monto,
+            cuentaTipo,
+            descripcion,
+            fecha: new Date().toLocaleString('es-CO')
+        });
     }
 
     forzarBloqueo() {
@@ -106,13 +157,17 @@
             clave: this.#clave,
             intentosFallidos: this.#intentosFallidos,
             bloqueado: this.#bloqueado,
-            saldoAhorros: this.cuentas.ahorros.saldo,
-            saldoCorriente: this.cuentas.corriente.saldo,
+            haAhorros: this.tieneAhorros,
+            haCorriente: this.tieneCorriente,
+            saldoAhorros: this.cuentas.ahorros?.saldo || 0,
+            saldoCorriente: this.cuentas.corriente?.saldo || 0,
             tipoCuenta: this.tipoCuenta,
-            tarjeta: {
+            tarjeta: this.tarjetaCredito ? {
                 cupo: this.tarjetaCredito.cupo,
-                deuda: this.tarjetaCredito.deuda
-            }
+                deuda: this.tarjetaCredito.deuda,
+                numeroCuenta: this.tarjetaCredito.numeroCuenta
+            } : null,
+            movimientos: this.movimientos
         };
     }
 }
@@ -129,15 +184,25 @@ function cargarCliente() {
         const crudo = JSON.parse(datos);
         listaClientes = crudo.map(c => {
             const cli = new Cliente(c.id, c.nombreCompleto, c.celular, c.usuario, c.clave, c.tipoCuenta);
-            cli.cuentas.ahorros.saldo = c.saldoAhorros || 0;
-            cli.cuentas.corriente.saldo = c.saldoCorriente || 0;
-            cli.tipoCuenta = c.tipoCuenta || 'ahorros';
-            cli.cuenta = cli.cuentas[cli.tipoCuenta];
 
-            if (c.tarjeta) {
-                cli.tarjetaCredito.cupo = c.tarjeta.cupo || 2000000;
-                cli.tarjetaCredito.deuda = c.tarjeta.deuda || 0;
+            if ((c.haAhorros || (c.saldoAhorros !== undefined && c.haAhorros !== false)) && typeof window.CuentaAhorros !== 'undefined') {
+                cli.cuentas.ahorros = new window.CuentaAhorros(cli.generarNumeroCuenta('ahorros'), c.saldoAhorros || 0);
             }
+            if ((c.haCorriente || (c.saldoCorriente !== undefined && c.haCorriente !== false)) && typeof window.CuentaCorriente !== 'undefined') {
+                cli.cuentas.corriente = new window.CuentaCorriente(cli.generarNumeroCuenta('corriente'), c.saldoCorriente || 0);
+            }
+
+            cli.tipoCuenta = c.tipoCuenta || (cli.cuentas.ahorros ? 'ahorros' : cli.cuentas.corriente ? 'corriente' : '');
+            cli.cuenta = cli.cuentas[cli.tipoCuenta] || null;
+
+            if (c.tarjeta && typeof window.TarjetaCredito !== 'undefined') {
+                cli.tarjetaCredito = new window.TarjetaCredito(cli.generarNumeroCuenta('tarjeta'), c.tarjeta.cupo || 2000000);
+                cli.tarjetaCredito.deuda = c.tarjeta.deuda || 0;
+            } else {
+                cli.tarjetaCredito = null;
+            }
+
+            cli.movimientos = c.movimientos || [];
 
             if (c.bloqueado) {
                 cli.forzarBloqueo();
@@ -178,11 +243,33 @@ function clientePorUsuario(usuario) {
     return listaClientes.find(c => c.usuario === usuario);
 }
 
+function limpiarCuentaAhorrosCliente(usuario) {
+    const datos = localStorage.getItem('usuarios_MiPlata');
+    if (!datos) return console.log('No hay clientes guardados');
+    
+    const crudo = JSON.parse(datos);
+    const clienteIdx = crudo.findIndex(c => c.usuario === usuario);
+    
+    if (clienteIdx === -1) return console.log(`Cliente ${usuario} no encontrado`);
+    
+    if (crudo[clienteIdx].haAhorros) {
+        crudo[clienteIdx].haAhorros = false;
+        crudo[clienteIdx].saldoAhorros = 0;
+        localStorage.setItem('usuarios_MiPlata', JSON.stringify(crudo));
+        console.log(`✅ Cuenta de ahorros de ${usuario} eliminada correctamente`);
+        return true;
+    } else {
+        console.log(`${usuario} no tenía cuenta de ahorros`);
+        return false;
+    }
+}
+
 window.Cliente = Cliente;
 window.guardarCliente = guardarCliente;
 window.cargarCliente = cargarCliente;
 window.registrarCliente = registrarCliente;
 window.login = login;
 window.clientePorUsuario = clientePorUsuario;
+window.limpiarCuentaAhorrosCliente = limpiarCuentaAhorrosCliente;
 
 cargarCliente();
