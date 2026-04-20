@@ -89,7 +89,19 @@ h1 span { color: var(--rosa-cesde); }
 /* SERVICES */
 .services-section { padding: 100px 8%; background: white; text-align: center; }
 .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
-.service-item { padding: 50px 30px; border-radius: 40px; background: var(--fondo-nube); }
+.service-item { padding: 30px; border-radius: 40px; background: var(--fondo-nube); text-align: center; }
+.service-item img { width: 100%; height: 150px; object-fit: cover; border-radius: 20px; margin-bottom: 20px; }
+.service-item h3 { color: var(--rosa-cesde); margin-bottom: 15px; }
+.service-item p { color: var(--text); line-height: 1.6; }
+
+/* NOSOTROS */
+.nosotros-section { padding: 100px 8%; background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.nosotros-content h2 { color: var(--rosa-cesde); margin-bottom: 30px; }
+.nosotros-content p { line-height: 1.8; margin-bottom: 20px; color: var(--text); }
+.nosotros-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 40px; }
+.stat-item h4 { font-size: 2.5rem; color: var(--rosa-cesde); margin-bottom: 5px; }
+.stat-item p { color: var(--text); font-weight: 500; }
+.nosotros-image img { width: 100%; border-radius: 30px; box-shadow: 0 20px 40px rgba(229, 0, 126, 0.1); }
 
 /* MODALES */
 .modal-view {
@@ -151,7 +163,8 @@ main { padding: 40px; overflow-y: auto; }
 }
 .user-avatar { 
     width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--rosa-cesde); 
-    background-image: url('https://i.pravatar.cc/150?u=claudia'); background-size: cover;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; background: linear-gradient(135deg, var(--rosa-cesde), var(--rosa-soft));
+    color: white;
 }
 .balance-card { background: rgba(255, 255, 255, 0.78); padding: 30px; border-radius: 35px; border: 1px solid rgba(255,255,255,0.85); margin-bottom: 20px; }
 .amount { font-size: 2.5rem; font-weight: 700; color: var(--rosa-cesde); margin: 10px 0; }
@@ -159,7 +172,13 @@ main { padding: 40px; overflow-y: auto; }
 .action-btn { background: white; border: none; padding: 20px; border-radius: 25px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.06); color: var(--text-dark); }
 .action-btn:hover { background: var(--rosa-cesde); color: white; }
 
+.nosotros-image img { width: 100%; border-radius: 30px; box-shadow: 0 20px 40px rgba(229, 0, 126, 0.1); }
+
 footer { padding: 60px 8%; background: #000; color: #fff; text-align: center; }
+.footer-content { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.social-links { display: flex; gap: 20px; }
+.social-link { color: #fff; text-decoration: none; padding: 10px 15px; border-radius: 25px; background: rgba(255,255,255,0.1); transition: background 0.3s; }
+.social-link:hover { background: var(--rosa-cesde); }
 
 .btn-filled { width: 100%; background: var(--rosa-cesde); color: white; border: none; padding: 15px; border-radius: 50px; cursor: pointer; }
 
