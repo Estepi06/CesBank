@@ -64,6 +64,29 @@ function mostrarSeccion(seccionId) {
     if (section) section.classList.add('active');
     const navItem = document.querySelector(`.nav-item[data-target="${seccionId}"]`);
     if (navItem) navItem.classList.add('active');
+
+    if (seccionId === 'perfil-section') {
+        mostrarPerfilInformacion();
+    }
+    if (seccionId === 'configuracion-section') {
+        resetConfiguracionForm();
+    }
+}
+
+function mostrarPerfilInformacion() {
+    if (!clienteLogueado) return;
+    document.getElementById('perfil-id').value = clienteLogueado.id || '';
+    document.getElementById('perfil-nombre').value = clienteLogueado.nombreCompleto || '';
+    document.getElementById('perfil-celular').value = clienteLogueado.celular || '';
+    document.getElementById('perfil-usuario').value = clienteLogueado.usuario || '';
+}
+
+function resetConfiguracionForm() {
+    document.getElementById('config-usuario').value = clienteLogueado?.usuario || '';
+    document.getElementById('config-clave-actual').value = '';
+    document.getElementById('config-clave-nueva').value = '';
+    document.getElementById('config-confirmar-clave').value = '';
+    mostrarMensaje(document.getElementById('mensaje-configuracion'), '', 'inherit');
 }
 
 function crearProducto(tipo) {
@@ -328,16 +351,34 @@ function inicializarEventos() {
 
     document.getElementById('btn-transferir').addEventListener('click', () => {
         if (!clienteLogueado) return;
+        const origenSelect = document.getElementById('transferir-origen');
+        origenSelect.innerHTML = '';
+        if (clienteLogueado.tieneAhorros) {
+            origenSelect.innerHTML += '<option value="ahorros">Cuenta Ahorros</option>';
+        }
+        if (clienteLogueado.tieneCorriente) {
+            origenSelect.innerHTML += '<option value="corriente">Cuenta Corriente</option>';
+        }
+        if (!clienteLogueado.tieneAhorros && !clienteLogueado.tieneCorriente) {
+            origenSelect.innerHTML = '<option value="">Sin cuentas disponibles</option>';
+            origenSelect.disabled = true;
+        } else {
+            origenSelect.disabled = false;
+            origenSelect.value = clienteLogueado.tipoCuentaActiva || (clienteLogueado.tieneAhorros ? 'ahorros' : 'corriente');
+        }
+
         document.getElementById('modal-transferir').classList.add('active');
         document.getElementById('transferir-usuario').value = '';
         document.getElementById('transferir-monto').value = '';
-        document.getElementById('transferir-origen').value = clienteLogueado.tipoCuentaActiva;
         document.getElementById('transferir-tipo-cuenta').value = clienteLogueado.tipoCuentaActiva === 'ahorros' ? 'corriente' : 'ahorros';
-        
-        if (clienteLogueado.cuenta && clienteLogueado.cuenta.numeroCuenta) {
-            document.getElementById('transferir-numero-completo').textContent = clienteLogueado.cuenta.numeroCuenta;
-        }
-        
+
+        const cuentaOrigen = obtenerCuentaOrigen(origenSelect.value);
+        document.getElementById('transferir-numero-completo').textContent = cuentaOrigen?.numeroCuenta || '••••  ••••';
+        origenSelect.onchange = () => {
+            const cuenta = obtenerCuentaOrigen(origenSelect.value);
+            document.getElementById('transferir-numero-completo').textContent = cuenta?.numeroCuenta || '••••  ••••';
+        };
+
         mostrarMensaje(document.getElementById('mensaje-transferir'), '', 'inherit');
     });
 
@@ -345,7 +386,7 @@ function inicializarEventos() {
         event.preventDefault();
         if (!clienteLogueado) return;
 
-        const usuarioDestino = document.getElementById('transferir-usuario').value.trim();
+        const usuarioDestino = document.getElementById('transferir-usuario').value.trim().toLowerCase();
         const tipoOrigen = document.getElementById('transferir-origen').value;
         const tipoDestino = document.getElementById('transferir-tipo-cuenta').value;
         const monto = parseFloat(document.getElementById('transferir-monto').value);
@@ -359,16 +400,20 @@ function inicializarEventos() {
             mostrarMensaje(mensajeDiv, '❌ Ingresa un monto válido.', 'red');
             return;
         }
-        if (usuarioDestino === clienteLogueado.usuario && tipoDestino !== 'tarjeta' && tipoDestino === tipoOrigen) {
+        if (usuarioDestino === clienteLogueado.usuario.trim().toLowerCase() && tipoDestino !== 'tarjeta' && tipoDestino === tipoOrigen) {
             mostrarMensaje(mensajeDiv, '❌ Selecciona una cuenta destino diferente.', 'red');
             return;
         }
 
         const cuentaOrigen = obtenerCuentaOrigen(tipoOrigen);
-        const clienteDestino = window.clientePorUsuario(usuarioDestino);
+        if (!cuentaOrigen) {
+            mostrarMensaje(mensajeDiv, '❌ La cuenta de origen no está disponible.', 'red');
+            return;
+        }
 
+        const clienteDestino = window.clientePorUsuario(usuarioDestino);
         if (!clienteDestino) {
-            mostrarMensaje(mensajeDiv, '❌ Usuario destino no encontrado.', 'red');
+            mostrarMensaje(mensajeDiv, '❌ Usuario destino no encontrado. Verifica el nombre de usuario.', 'red');
             return;
         }
 
@@ -480,6 +525,80 @@ function inicializarEventos() {
         mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
         actualizarTarjetaUI();
     });
+
+    document.getElementById('perfil-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!clienteLogueado) return;
+
+        const nuevoId = document.getElementById('perfil-id').value.trim();
+        const nuevoNombre = document.getElementById('perfil-nombre').value.trim();
+        const nuevoCelular = document.getElementById('perfil-celular').value.trim();
+        const nuevoUsuario = document.getElementById('perfil-usuario').value.trim();
+        const mensajeDiv = document.getElementById('mensaje-perfil');
+
+        const resultado = clienteLogueado.actualizarPerfil(nuevoId, nuevoNombre, nuevoCelular, nuevoUsuario);
+        if (!resultado.success) {
+            mostrarMensaje(mensajeDiv, `❌ ${resultado.message}`, 'red');
+            return;
+        }
+
+        window.guardarCliente();
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
+        mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
+        refrescarUI();
+    });
+
+    document.getElementById('form-cambiar-clave').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!clienteLogueado) return;
+
+        const usuarioActual = document.getElementById('config-usuario').value.trim().toLowerCase();
+        const claveActual = document.getElementById('config-clave-actual').value;
+        const nuevaClave = document.getElementById('config-clave-nueva').value;
+        const confirmarClave = document.getElementById('config-confirmar-clave').value;
+        const mensajeDiv = document.getElementById('mensaje-configuracion');
+
+        if (usuarioActual !== clienteLogueado.usuario.trim().toLowerCase()) {
+            mostrarMensaje(mensajeDiv, '❌ El usuario ingresado no coincide con tu sesión actual.', 'red');
+            return;
+        }
+
+        const resultado = clienteLogueado.cambiarClave(claveActual, nuevaClave, confirmarClave);
+        if (!resultado.success) {
+            mostrarMensaje(mensajeDiv, `❌ ${resultado.message}`, 'red');
+            return;
+        }
+
+        window.guardarCliente();
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
+        mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
+        resetConfiguracionForm();
+    });
+
+    document.getElementById('form-eliminar-cuenta')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!clienteLogueado) return;
+
+        const claveActual = document.getElementById('eliminar-clave-actual').value;
+        const mensajeDiv = document.getElementById('mensaje-eliminar');
+
+        if (!confirm('¿Estás seguro que deseas eliminar tu cuenta? Esta acción es irreversible.')) {
+            return;
+        }
+
+        const resultado = clienteLogueado.eliminarUsuario(claveActual);
+        if (resultado === 'Usuario eliminado exitosamente.') {
+            window.guardarCliente();
+            sessionStorage.removeItem('usuarioActivo');
+            mostrarMensaje(mensajeDiv, `✅ ${resultado}`, 'green');
+            setTimeout(() => {
+                cerrarSesion();
+            }, 1500);
+            return;
+        }
+
+        mostrarMensaje(mensajeDiv, `❌ ${resultado}`, 'red');
+    });
 }
 
 inicializarCuentaActiva();
@@ -495,6 +614,9 @@ window.actualizarDashboard = function() {
         refrescarUI();
         mostrarProductos();
         inicializarCuentaActiva();
+        if (document.getElementById('perfil-section').classList.contains('active')) {
+            mostrarPerfilInformacion();
+        }
     }
 };
 })();

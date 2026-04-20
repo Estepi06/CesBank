@@ -52,7 +52,7 @@ class TarjetaCredito extends window.Cuenta {
         }
 
         let tasa;
-        if (cuotas > 7) {
+        if (cuotas >= 7) {
             tasa = 0.023;
         } else if (cuotas >= 3 && cuotas <= 6) {
             tasa = 0.019;
