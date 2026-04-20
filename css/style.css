@@ -133,6 +133,22 @@ main { padding: 40px; overflow-y: auto; }
 .movimiento-item { background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255,255,255,0.9); border-radius: 24px; padding: 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.05); }
 .movimiento-item strong { display: block; margin-bottom: 8px; color: var(--rosa-cesde); }
 .movimiento-item small { color: #636e72; }
+#configuracion-section .movimiento-item input {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border-radius: 18px;
+    border: 1px solid #ddd;
+    outline: none;
+    font-size: 1rem;
+}
+#configuracion-section .movimiento-item h3 {
+    margin-bottom: 16px;
+    color: var(--rosa-cesde);
+}
+#configuracion-section .movimiento-item .button-group {
+    margin-top: 16px;
+}
 .user-avatar { 
     width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--rosa-cesde); 
     background-image: url('https://i.pravatar.cc/150?u=claudia'); background-size: cover;

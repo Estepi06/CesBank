@@ -6,12 +6,13 @@ class CuentaCorriente extends window.Cuenta {
     }
 
     realizarRetiro(monto) {
-        const limite = this.saldo * (1 + this.sobregiro);
+        const saldoDisponible = Math.max(this.saldo, 0);
+        const limite = saldoDisponible * (1 + this.sobregiro);
 
         if (monto > limite) {
             return {
                 success: false,
-                message: "Monto a retirar excede el saldo disponible y el sobregiro permitido. 🙅‍♂️",
+                message: `Monto a retirar excede el saldo disponible y el sobregiro permitido. Limite: $${limite.toLocaleString('es-CO')}. 🙅‍♂️`,
                 limite
             };
         }

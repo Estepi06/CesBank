@@ -134,6 +134,42 @@
         return 'Datos actualizados exitosamente.';
     }
 
+    actualizarPerfil(nuevoId, nuevoNombre, nuevoCelular, nuevoUsuario) {
+        if (!nuevoId || !nuevoNombre || !nuevoCelular || !nuevoUsuario) {
+            return { success: false, message: 'Completa todos los campos del perfil.' };
+        }
+
+        const usuarioNormalizado = nuevoUsuario.trim().toLowerCase();
+        if (usuarioNormalizado !== this.#usuario.toLowerCase()) {
+            const existe = listaClientes.find(c => c.usuario.toLowerCase() === usuarioNormalizado);
+            if (existe) {
+                return { success: false, message: 'El usuario ya está en uso.' };
+            }
+        }
+
+        this.#id = nuevoId.trim();
+        this.#nombreCompleto = nuevoNombre.trim();
+        this.#celular = nuevoCelular.trim();
+        this.#usuario = usuarioNormalizado;
+
+        return { success: true, message: 'Perfil actualizado correctamente.' };
+    }
+
+    cambiarClave(claveActual, nuevaClave, confirmacion) {
+        if (claveActual !== this.#clave) {
+            return { success: false, message: 'La clave actual es incorrecta.' };
+        }
+        if (nuevaClave !== confirmacion) {
+            return { success: false, message: 'La nueva clave y la confirmación no coinciden.' };
+        }
+        if (nuevaClave.length < 4) {
+            return { success: false, message: 'La nueva clave debe tener al menos 4 caracteres.' };
+        }
+
+        this.#clave = nuevaClave;
+        return { success: true, message: 'Contraseña actualizada correctamente.' };
+    }
+
     eliminarUsuario(claveConfirmacion) {
         if (claveConfirmacion !== this.#clave) {
             return 'Clave incorrecta. No se pudo eliminar el usuario.';
@@ -215,17 +251,21 @@ function cargarCliente() {
 function registrarCliente(id, nombre, celular, usuario, clave, confirmacion, tipoSeleccionado) {
     if (clave !== confirmacion) return 'Las claves no coinciden.';
 
-    const existe = listaClientes.find(c => c.usuario === usuario);
+    const usuarioNormalizado = usuario.trim().toLowerCase();
+    if (!usuarioNormalizado) return 'Ingresa un nombre de usuario válido.';
+
+    const existe = listaClientes.find(c => c.usuario.toLowerCase() === usuarioNormalizado);
     if (existe) return 'El nombre de usuario ya existe.';
 
-    const nuevo = new Cliente(id, nombre, celular, usuario, clave, tipoSeleccionado);
+    const nuevo = new Cliente(id, nombre, celular, usuarioNormalizado, clave, tipoSeleccionado);
     listaClientes.push(nuevo);
     guardarCliente();
     return 'Registro exitoso. Ya puedes iniciar sesión.';
 }
 
 function login(usuarioIngresado, claveIngresada) {
-    const cliente = listaClientes.find(c => c.usuario === usuarioIngresado);
+    const usuarioNormalizado = usuarioIngresado.trim().toLowerCase();
+    const cliente = listaClientes.find(c => c.usuario.toLowerCase() === usuarioNormalizado);
     if (!cliente) {
         return '❌ El usuario no existe.';
     }
@@ -240,7 +280,9 @@ function login(usuarioIngresado, claveIngresada) {
 }
 
 function clientePorUsuario(usuario) {
-    return listaClientes.find(c => c.usuario === usuario);
+    if (!usuario) return null;
+    const usuarioNormalizado = usuario.trim().toLowerCase();
+    return listaClientes.find(c => c.usuario.toLowerCase() === usuarioNormalizado);
 }
 
 function limpiarCuentaAhorrosCliente(usuario) {
