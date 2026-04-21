@@ -47,9 +47,9 @@
         }
     }
 
-    obtenerTarjetaCredito() {
+    obtenerTarjetaCredito(cupo) {
         if (!this.tieneTarjeta && typeof window.TarjetaCredito !== 'undefined') {
-            this.tarjetaCredito = new window.TarjetaCredito(this.generarNumeroCuenta('tarjeta'), 2000000);
+            this.tarjetaCredito = new window.TarjetaCredito(this.generarNumeroCuenta('tarjeta'), cupo);
         }
         return this.tarjetaCredito;
     }

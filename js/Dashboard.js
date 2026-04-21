@@ -96,7 +96,10 @@ function crearProducto(tipo) {
     } else if (tipo === 'corriente') {
         clienteLogueado.abrirCuentaCorriente();
     } else if (tipo === 'tarjeta') {
-        clienteLogueado.obtenerTarjetaCredito();
+        // Mostrar modal para seleccionar cupo
+        document.getElementById('modal-solicitar-tarjeta').classList.add('active');
+        document.getElementById('mensaje-solicitar-tarjeta').textContent = '';
+        return; // No continuar aquí
     }
 
     window.guardarCliente();
@@ -526,6 +529,26 @@ function inicializarEventos() {
         actualizarTarjetaUI();
     });
 
+    document.getElementById('form-solicitar-tarjeta').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!clienteLogueado) return;
+        const cupo = parseInt(document.getElementById('cupo-tarjeta').value);
+        const mensajeDiv = document.getElementById('mensaje-solicitar-tarjeta');
+
+        if (!cupo) {
+            mostrarMensaje(mensajeDiv, '❌ Selecciona un cupo válido.', 'red');
+            return;
+        }
+
+        clienteLogueado.obtenerTarjetaCredito(cupo);
+        window.guardarCliente();
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
+        refrescarUI();
+        mostrarProductos();
+        mostrarMensaje(document.getElementById('mensaje-general'), '✅ Tarjeta de crédito activada correctamente.', 'green');
+        document.getElementById('modal-solicitar-tarjeta').classList.remove('active');
+    });
+
     document.getElementById('perfil-form').addEventListener('submit', (event) => {
         event.preventDefault();
         if (!clienteLogueado) return;
@@ -599,6 +622,8 @@ function inicializarEventos() {
 
         mostrarMensaje(mensajeDiv, `❌ ${resultado}`, 'red');
     });
+
+    
 }
 
 inicializarCuentaActiva();

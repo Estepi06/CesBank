@@ -512,3 +512,38 @@ footer { padding: 60px 8%; background: #000; color: #fff; text-align: center; }
     margin-top: 15px;
     font-weight: 500;
 }
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    nav {
+        padding: 15px 5%;
+    }
+    .logo { font-size: 1.5rem; }
+    .nav-links a, .btn-outline { margin-left: 15px; font-size: 0.9rem; }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 60px 5%;
+        min-height: auto;
+    }
+    h1 { font-size: 3rem; }
+    .phrase { font-size: 1rem; }
+    .credit-card { width: 300px; height: 200px; }
+
+    .services-grid { grid-template-columns: 1fr; gap: 30px; padding: 60px 5%; }
+
+    .dashboard { grid-template-columns: 1fr; height: auto; }
+    aside { padding: 20px; }
+    main { padding: 20px; }
+    .balance-card { padding: 20px; }
+    .actions { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .producto-item { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+    h1 { font-size: 2.5rem; }
+    .credit-card { width: 250px; height: 160px; }
+    .actions { grid-template-columns: 1fr; }
+}
