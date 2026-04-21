@@ -14,6 +14,20 @@ class TarjetaCredito extends window.Cuenta {
         return this.deuda;
     }
 
+    actualizarCupo(nuevoCupo) {
+        if (nuevoCupo <= 0) {
+            return {
+                success: false,
+                message: 'El cupo debe ser mayor a cero.'
+            };
+        }
+        this.cupo = nuevoCupo;
+        return {
+            success: true,
+            message: `Cupo actualizado a $${nuevoCupo.toLocaleString('es-CO')}.`
+        };
+    }
+
     realizarCompra(monto, cuotas = 1) {
         if (monto <= 0) {
             return {

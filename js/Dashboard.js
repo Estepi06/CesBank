@@ -96,8 +96,41 @@ function crearProducto(tipo) {
     } else if (tipo === 'corriente') {
         clienteLogueado.abrirCuentaCorriente();
     } else if (tipo === 'tarjeta') {
-        clienteLogueado.obtenerTarjetaCredito();
+        const modal = document.getElementById('modal-solicitar-tarjeta');
+        const titulo = modal.querySelector('h2');
+        const parrafo = modal.querySelector('p');
+        const select = document.getElementById('cupo-tarjeta');
+        const boton = modal.querySelector('button[type="submit"]');
+
+        if (clienteLogueado.tieneTarjeta) {
+            titulo.textContent = 'Aumentar Cupo Preaprobado';
+            parrafo.textContent = 'Selecciona el nuevo cupo pre-aprobado que deseas:';
+            boton.textContent = 'Aumentar Cupo';
+            // Filtrar opciones mayores al cupo actual
+            const cupoActual = clienteLogueado.tarjetaCredito.consultarCupo();
+            Array.from(select.options).forEach(option => {
+                if (option.value && parseInt(option.value) <= cupoActual) {
+                    option.style.display = 'none';
+                } else {
+                    option.style.display = 'block';
+                }
+            });
+        } else {
+            titulo.textContent = 'Solicitar Tarjeta de Crédito';
+            parrafo.textContent = 'Selecciona el cupo pre-aprobado que deseas:';
+            boton.textContent = 'Solicitar Tarjeta';
+            Array.from(select.options).forEach(option => {
+                option.style.display = 'block';
+            });
+        }
+
+        modal.classList.add('active');
+        document.getElementById('mensaje-solicitar-tarjeta').textContent = '';
+        select.value = ''; // Reset select
     }
+        return; 
+    
+
 
     window.guardarCliente();
     sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
@@ -524,6 +557,42 @@ function inicializarEventos() {
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
         actualizarTarjetaUI();
+    });
+
+    document.getElementById('form-solicitar-tarjeta').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!clienteLogueado) return;
+
+        const cupo = parseInt(document.getElementById('cupo-tarjeta').value);
+        const mensajeDiv = document.getElementById('mensaje-solicitar-tarjeta');
+
+        if (!cupo) {
+            mostrarMensaje(mensajeDiv, '❌ Selecciona un cupo válido.', 'red');
+            return;
+        }
+
+        if (clienteLogueado.tieneTarjeta) {
+            // Aumentar cupo si ya tiene tarjeta
+            const resultado = clienteLogueado.tarjetaCredito.actualizarCupo(cupo);
+            if (!resultado.success) {
+                mostrarMensaje(mensajeDiv, `❌ ${resultado.message}`, 'red');
+                return;
+            }
+            mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
+        } else {
+            // Solicitar nueva tarjeta
+            clienteLogueado.obtenerTarjetaCredito(cupo);
+            mostrarMensaje(mensajeDiv, `✅ Tarjeta de crédito activada con cupo de ${formatearMoneda(cupo)}.`, 'green');
+        }
+
+        window.guardarCliente();
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
+        refrescarUI();
+        mostrarProductos();
+
+        setTimeout(() => {
+            document.getElementById('modal-solicitar-tarjeta').classList.remove('active');
+        }, 1800);
     });
 
     document.getElementById('perfil-form').addEventListener('submit', (event) => {
