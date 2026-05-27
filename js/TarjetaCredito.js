@@ -47,9 +47,16 @@ class TarjetaCredito extends window.Cuenta {
         this.deuda += monto;
         this.cupo -= monto;
 
+        let interesDetalle = "0% (Sin interés)";
+        if (cuotas >= 7) {
+            interesDetalle = "2.3% mensual";
+        } else if (cuotas >= 3 && cuotas <= 6) {
+            interesDetalle = "1.9% mensual";
+        }
+
         return {
             success: true,
-            message: `Compra registrada por $${monto.toLocaleString('es-CO')} en ${cuotas} cuotas. Cuota mensual aproximada: $${cuotaMensual.toLocaleString('es-CO')}.`,
+            message: `Compra registrada por $${monto.toLocaleString('es-CO')} en ${cuotas} cuotas. Tasa de interés aplicada: ${interesDetalle}. Cuota mensual aproximada: $${cuotaMensual.toLocaleString('es-CO')}.`,
             monto,
             cuotas,
             cuotaMensual

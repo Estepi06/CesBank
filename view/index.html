@@ -310,6 +310,9 @@
                 <button type="button" class="btn-cancel" onclick="document.getElementById('login-view').classList.remove('active')">Cancelar</button>
             </form>
             <div id="login-mensaje"></div>
+            <p style="margin-top: 15px; font-size: 0.9rem; color: #555;">
+                ¿No tienes cuenta? <a href="#" id="btn-registrate-desde-login" style="color: var(--rosa-cesde); font-weight: 600; text-decoration: none;">Regístrate</a>
+            </p>
         </div>
     </div>
 
@@ -354,8 +357,8 @@
             <main>
                 <div id="perfil-section" class="section active">
                     <div class="header-dash">
-                        <h2>Hola, <b id="dash-nombre">USER</b> bienvenido 💸</h2>
-                        <div class="user-avatar">🌟</div>
+                        <h2>Hola, <b id="dash-nombre">USER</b> bienvenido</h2>
+                        <div class="user-avatar" id="dash-avatar">-</div>
                     </div>
                     <div class="balance-card">
                         <span class="label">Saldo Disponible</span>
@@ -470,29 +473,46 @@
     </div>
 
     <div id="modal-transferir" class="modal-view">
-        <div class="form-box">
+        <div class="form-box" style="max-width: 450px;">
             <h2>Transferir Dinero</h2>
-            <div id="transferir-cuenta-origen-info" style="background: #f5f5f5; padding: 12px; border-radius: 15px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
-                <p style="margin: 5px 0; color: #666;">Tu número de cuenta origen:</p>
-                <p id="transferir-numero-completo" style="margin: 5px 0; font-weight: bold; color: #E5007E; letter-spacing: 1px; font-size: 1.1rem;">••••  ••••</p>
+            
+            <!-- Selector de tipo de transferencia -->
+            <div class="transfer-tabs" style="display: flex; gap: 5px; margin: 15px 0; background: #fce4ec; padding: 5px; border-radius: 50px; border: 1px solid rgba(229, 0, 126, 0.15);">
+                <button type="button" id="tab-transfer-propia" class="transfer-tab active" style="flex: 1; border: none; padding: 12px; border-radius: 50px; background: var(--rosa-cesde); color: white; font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.3s ease;">Mis Cuentas</button>
+                <button type="button" id="tab-transfer-terceros" class="transfer-tab" style="flex: 1; border: none; padding: 12px; border-radius: 50px; background: transparent; color: var(--rosa-cesde); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.3s ease;">A Otros</button>
             </div>
-            <form id="form-transferir">
-                <label for="transferir-origen">Cuenta de Origen</label>
+
+            <div id="transferir-cuenta-origen-info" style="background: rgba(229, 0, 126, 0.05); padding: 15px; border-radius: 20px; margin-bottom: 15px; font-size: 0.9rem; text-align: center; border: 1px dashed rgba(229, 0, 126, 0.2);">
+                <p style="margin: 0 0 5px 0; color: #666; font-weight: 500;">Tu número de cuenta origen:</p>
+                <p id="transferir-numero-completo" style="margin: 0; font-weight: 700; color: #E5007E; letter-spacing: 1px; font-size: 1.15rem;">••••  ••••</p>
+            </div>
+            
+            <form id="form-transferir" style="text-align: left;">
+                <label style="font-size: 0.9rem; font-weight: 600; color: #555; margin-left: 10px;">Cuenta de Origen</label>
                 <select id="transferir-origen" required>
                     <option value="ahorros">Cuenta Ahorros</option>
                     <option value="corriente">Cuenta Corriente</option>
                 </select>
-                <input type="text" id="transferir-usuario" placeholder="Usuario destino" required>
-                <label for="transferir-tipo-cuenta">Cuenta Destino</label>
+                
+                <div id="transferir-usuario-container" style="display: none; width: 100%;">
+                    <label style="font-size: 0.9rem; font-weight: 600; color: #555; margin-left: 10px;">Usuario de Destino</label>
+                    <input type="text" id="transferir-usuario" placeholder="Usuario a transferir">
+                </div>
+
+                <label style="font-size: 0.9rem; font-weight: 600; color: #555; margin-left: 10px;">Cuenta de Destino</label>
                 <select id="transferir-tipo-cuenta" required>
                     <option value="ahorros">Cuenta Ahorros</option>
                     <option value="corriente">Cuenta Corriente</option>
                     <option value="tarjeta">Pagar Tarjeta de Crédito</option>
                 </select>
+                
+                <label style="font-size: 0.9rem; font-weight: 600; color: #555; margin-left: 10px;">Monto a Transferir</label>
                 <input type="number" id="transferir-monto" placeholder="Monto a transferir" required min="1" step="0.01">
-                <div id="mensaje-transferir" style="margin: 10px 0; font-size: 14px;"></div>
+                
+                <div id="mensaje-transferir" style="margin: 10px 0; font-size: 14px; font-weight: 600; text-align: center;"></div>
+                
                 <div class="button-group">
-                    <button type="submit" class="btn-filled">Transferir</button>
+                    <button type="submit" class="btn-filled">Realizar Transferencia</button>
                     <button type="button" class="btn-cancel" onclick="document.getElementById('modal-transferir').classList.remove('active')">Cancelar</button>
                 </div>
             </form>
@@ -500,34 +520,77 @@
     </div>
 
     <div id="modal-tarjeta" class="modal-view">
-        <div class="form-box">
+        <div class="form-box" style="max-width: 780px; width: 90%; transition: all 0.3s ease;">
             <h2>Tarjeta de Crédito</h2>
-            <div class="card-summary" style="margin-bottom: 16px; font-size: 14px;">
-                <p id="tarjeta-deuda">Deuda actual: $0</p>
-                <p id="tarjeta-cupo">Cupo disponible: $0</p>
+            
+            <div class="modal-tarjeta-grid">
+                <!-- Columna Izquierda: Tarjeta y Resumen -->
+                <div class="modal-tarjeta-left">
+                    <!-- Tarjeta de Crédito Visual -->
+                    <div class="modal-credit-card active-card" id="visual-tarjeta-credito" style="margin: 0 auto 15px auto;">
+                        <div class="bank-name">Ces<span>Bank</span></div>
+                        <div class="chip"></div>
+                        <div class="card-number" id="visual-card-number">•••• •••• •••• 2026</div>
+                        <div class="card-footer">
+                            <span class="card-holder" id="visual-card-holder">CARGANDO...</span>
+                            <span class="card-type">VISA</span>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de saldos estructurado -->
+                    <div class="card-summary" style="margin-bottom: 0; background: rgba(229,0,126,0.03); padding: 15px; border-radius: 20px; border: 1px solid rgba(229,0,126,0.08); display: flex; justify-content: space-around;">
+                        <div style="text-align: center; flex: 1;">
+                            <span style="font-size: 0.8rem; color: #666; font-weight: 500;">Cupo Disponible</span>
+                            <p id="tarjeta-cupo" style="margin: 5px 0 0 0; font-size: 1.15rem; font-weight: 700; color: #2e7d32;">$0</p>
+                        </div>
+                        <div style="width: 1px; background: rgba(229,0,126,0.15); margin: 0 10px;"></div>
+                        <div style="text-align: center; flex: 1;">
+                            <span style="font-size: 0.8rem; color: #666; font-weight: 500;">Deuda Total</span>
+                            <p id="tarjeta-deuda" style="margin: 5px 0 0 0; font-size: 1.15rem; font-weight: 700; color: #c62828;">$0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Formularios de Transacción -->
+                <div class="modal-tarjeta-right" style="display: flex; flex-direction: column; gap: 15px;">
+                    <!-- Acciones de tarjeta -->
+                    <form id="form-tarjeta-compra" style="text-align: left; margin: 0; padding: 12px; border: 1px solid #f0f0f0; border-radius: 20px; background: #fafafa; display: flex; flex-direction: column; gap: 6px;">
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--rosa-cesde); margin-left: 5px;">Simular Compra</span>
+                        <input type="number" id="monto-compra" placeholder="Monto de compra" required min="1" step="0.01" style="padding: 10px; margin: 2px 0;">
+                        <input type="number" id="cuotas-compra" placeholder="Número de cuotas" required min="1" step="1" value="1" style="padding: 10px; margin: 2px 0;">
+                        <button type="submit" class="btn-filled" style="padding: 10px; font-size: 0.9rem; margin-top: 5px; border-radius: 20px;">Realizar Compra</button>
+                    </form>
+                    
+                    <form id="form-tarjeta-pago" style="text-align: left; margin: 0; padding: 12px; border: 1px solid #f0f0f0; border-radius: 20px; background: #fafafa; display: flex; flex-direction: column; gap: 6px;">
+                        <span style="font-size: 0.85rem; font-weight: 700; color: #2e7d32; margin-left: 5px;">Pagar Tarjeta (desde Cuenta Activa)</span>
+                        <input type="number" id="monto-pago" placeholder="Monto a pagar" required min="1" step="0.01" style="padding: 10px; margin: 2px 0;">
+                        <button type="submit" class="btn-filled" style="padding: 10px; font-size: 0.9rem; margin-top: 5px; background: #2e7d32; border-radius: 20px;">Pagar Tarjeta</button>
+                    </form>
+                </div>
             </div>
-            <form id="form-tarjeta-compra">
-                <input type="number" id="monto-compra" placeholder="Monto de compra" required min="1" step="0.01">
-                <input type="number" id="cuotas-compra" placeholder="Número de cuotas" required min="1" step="1" value="1">
-                <div class="button-group">
-                    <button type="submit" class="btn-filled">Realizar Compra</button>
-                </div>
-            </form>
-            <form id="form-tarjeta-pago" style="margin-top: 16px;">
-                <input type="number" id="monto-pago" placeholder="Monto de pago" required min="1" step="0.01">
-                <div class="button-group">
-                    <button type="submit" class="btn-filled">Pagar Tarjeta</button>
-                </div>
-            </form>
-            <div id="mensaje-tarjeta" style="margin: 10px 0; font-size: 14px;"></div>
-            <button type="button" class="btn-cancel" onclick="document.getElementById('modal-tarjeta').classList.remove('active')">Cerrar</button>
+            
+            <div id="mensaje-tarjeta" style="margin: 15px 0; font-size: 14px; font-weight: 600; text-align: center;"></div>
+            <button type="button" class="btn-cancel" onclick="document.getElementById('modal-tarjeta').classList.remove('active')" style="margin-top: 15px;">Cerrar</button>
         </div>
     </div>
     <div id="modal-solicitar-tarjeta" class="modal-view">
-        <div class="form-box">
-            <h2>Solicitar Tarjeta de Crédito</h2>
-            <p>Selecciona el cupo pre-aprobado que deseas:</p>
-            <form id="form-solicitar-tarjeta">
+        <div class="form-box" style="max-width: 450px;">
+            <h2 id="modal-solicitar-tarjeta-titulo">Solicitar Tarjeta de Crédito</h2>
+            
+            <!-- Previsualización de Tarjeta -->
+            <div class="modal-credit-card active-card" id="solicitud-tarjeta-credito">
+                <div class="bank-name">Ces<span>Bank</span></div>
+                <div class="chip"></div>
+                <div class="card-number">•••• •••• •••• 2026</div>
+                <div class="card-footer">
+                    <span class="card-holder" id="solicitud-card-holder">TITULAR</span>
+                    <span class="card-type" id="solicitud-card-cupo">Cupo: -</span>
+                </div>
+            </div>
+
+            <p id="modal-solicitar-tarjeta-parrafo" style="margin-bottom: 15px; color: #555;">Selecciona el cupo pre-aprobado que deseas:</p>
+            
+            <form id="form-solicitar-tarjeta" style="text-align: left;">
                 <select id="cupo-tarjeta" required>
                     <option value="">Selecciona un cupo</option>
                     <option value="2000000">$2,000,000</option>
@@ -537,11 +600,11 @@
                     <option value="5000000">$5,000,000</option>
                 </select>
                 <div class="button-group">
-                    <button type="submit" class="btn-filled">Solicitar Tarjeta</button>
+                    <button type="submit" class="btn-filled" id="modal-solicitar-tarjeta-boton">Solicitar Tarjeta</button>
                     <button type="button" class="btn-cancel" onclick="document.getElementById('modal-solicitar-tarjeta').classList.remove('active')">Cancelar</button>
                 </div>
             </form>
-            <div id="mensaje-solicitar-tarjeta" style="margin: 10px 0; font-size: 14px;"></div>
+            <div id="mensaje-solicitar-tarjeta" style="margin: 15px 0; font-size: 14px; font-weight: 600; text-align: center;"></div>
         </div>
     </div>
 

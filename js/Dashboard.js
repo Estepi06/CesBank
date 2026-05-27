@@ -41,6 +41,11 @@ function refrescarUI() {
         nombreElemento.textContent = clienteLogueado.nombreCompleto;
     }
 
+    const avatarElemento = document.getElementById('dash-avatar');
+    if (avatarElemento && clienteLogueado.nombreCompleto) {
+        avatarElemento.textContent = clienteLogueado.nombreCompleto.charAt(0).toUpperCase();
+    }
+
     if (saldoElemento) {
         saldoElemento.textContent = clienteLogueado.cuenta ? formatearMoneda(clienteLogueado.cuenta.saldo) : 'Sin cuenta activa';
     }
@@ -124,19 +129,34 @@ function crearProducto(tipo) {
             });
         }
 
+        // Precargar datos visuales de la tarjeta en el modal de solicitud
+        document.getElementById('solicitud-card-holder').textContent = clienteLogueado.nombreCompleto;
+        document.getElementById('solicitud-card-cupo').textContent = clienteLogueado.tieneTarjeta 
+            ? `Cupo Actual: ${formatearMoneda(clienteLogueado.tarjetaCredito.consultarCupo())}` 
+            : 'Cupo: -';
+
+        select.onchange = () => {
+            if (select.value) {
+                const cupoSeleccionado = parseInt(select.value);
+                document.getElementById('solicitud-card-cupo').textContent = `Cupo: ${formatearMoneda(cupoSeleccionado)}`;
+            } else {
+                document.getElementById('solicitud-card-cupo').textContent = clienteLogueado.tieneTarjeta 
+                    ? `Cupo Actual: ${formatearMoneda(clienteLogueado.tarjetaCredito.consultarCupo())}` 
+                    : 'Cupo: -';
+            }
+        };
+
         modal.classList.add('active');
         document.getElementById('mensaje-solicitar-tarjeta').textContent = '';
         select.value = ''; // Reset select
+        return;
     }
-        return; 
-    
-
 
     window.guardarCliente();
     sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
     refrescarUI();
     mostrarProductos();
-    mostrarMensaje(document.getElementById('mensaje-general'), `✅ ${tipo === 'tarjeta' ? 'Tarjeta de crédito activada' : 'Cuenta abierta correctamente'}.`, 'green');
+    mostrarMensaje(document.getElementById('mensaje-general'), `✅ Cuenta abierta correctamente.`, 'green');
 }
 
 function construirCardProducto({ titulo, contenido, etiqueta, numero, botonId, botonTexto, claseBoton, numeroCompleto }) {
@@ -233,7 +253,15 @@ function mostrarMovimientos() {
     clienteLogueado.movimientos.slice().reverse().forEach(mov => {
         const div = document.createElement('div');
         div.className = 'movimiento-item';
-        div.innerHTML = `<strong>${mov.tipo}</strong> - ${formatearMoneda(mov.monto)} - ${mov.cuentaTipo} - ${mov.fecha}<br><small>${mov.descripcion}</small>`;
+        
+        // Capitalizar primera letra del tipo y de la descripción
+        const tipoCapitalizado = mov.tipo.charAt(0).toUpperCase() + mov.tipo.slice(1);
+        const descCapitalizada = mov.descripcion 
+            ? (mov.descripcion.charAt(0).toUpperCase() + mov.descripcion.slice(1)) 
+            : '';
+        const cuentaTipoCapitalizada = mov.cuentaTipo.charAt(0).toUpperCase() + mov.cuentaTipo.slice(1);
+
+        div.innerHTML = `<strong>${tipoCapitalizado}</strong> - ${formatearMoneda(mov.monto)} - ${cuentaTipoCapitalizada} - ${mov.fecha}<br><small>${descCapitalizada}</small>`;
         lista.appendChild(div);
     });
 }
@@ -292,13 +320,13 @@ function inicializarCuentaActiva() {
     selectCuenta.value = cuentaActiva;
     selectCuenta.disabled = false;
 
-    selectCuenta.addEventListener('change', (event) => {
+    selectCuenta.onchange = (event) => {
         if (!clienteLogueado) return;
         clienteLogueado.seleccionarCuenta(event.target.value);
         window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
-    });
+    };
 }
 
 function obtenerCuentaOrigen(tipo) {
@@ -401,18 +429,84 @@ function inicializarEventos() {
         }
 
         document.getElementById('modal-transferir').classList.add('active');
-        document.getElementById('transferir-usuario').value = '';
         document.getElementById('transferir-monto').value = '';
-        document.getElementById('transferir-tipo-cuenta').value = clienteLogueado.tipoCuentaActiva === 'ahorros' ? 'corriente' : 'ahorros';
+        mostrarMensaje(document.getElementById('mensaje-transferir'), '', 'inherit');
+
+        // Configuración de Pestañas (Tabs)
+        let tipoTransferencia = 'propia'; // 'propia' o 'terceros'
+        const tabPropia = document.getElementById('tab-transfer-propia');
+        const tabTerceros = document.getElementById('tab-transfer-terceros');
+        const usuarioContainer = document.getElementById('transferir-usuario-container');
+        const usuarioInput = document.getElementById('transferir-usuario');
+        const tipoCuentaSelect = document.getElementById('transferir-tipo-cuenta');
+
+        function switchTab(tipo) {
+            tipoTransferencia = tipo;
+            if (tipo === 'propia') {
+                tabPropia.classList.add('active');
+                tabPropia.style.background = 'var(--rosa-cesde)';
+                tabPropia.style.color = 'white';
+                tabTerceros.classList.remove('active');
+                tabTerceros.style.background = 'transparent';
+                tabTerceros.style.color = 'var(--rosa-cesde)';
+                usuarioContainer.style.display = 'none';
+                usuarioInput.required = false;
+                usuarioInput.value = clienteLogueado.usuario;
+                actualizarOpcionesDestinoPropio();
+            } else {
+                tabTerceros.classList.add('active');
+                tabTerceros.style.background = 'var(--rosa-cesde)';
+                tabTerceros.style.color = 'white';
+                tabPropia.classList.remove('active');
+                tabPropia.style.background = 'transparent';
+                tabPropia.style.color = 'var(--rosa-cesde)';
+                usuarioContainer.style.display = 'block';
+                usuarioInput.required = true;
+                usuarioInput.value = '';
+                restaurarOpcionesDestinoTerceros();
+            }
+        }
+
+        function actualizarOpcionesDestinoPropio() {
+            const origen = origenSelect.value;
+            tipoCuentaSelect.innerHTML = '';
+            if (origen === 'ahorros' && clienteLogueado.tieneCorriente) {
+                tipoCuentaSelect.innerHTML += '<option value="corriente">Cuenta Corriente</option>';
+            } else if (origen === 'corriente' && clienteLogueado.tieneAhorros) {
+                tipoCuentaSelect.innerHTML += '<option value="ahorros">Cuenta Ahorros</option>';
+            }
+            if (clienteLogueado.tieneTarjeta) {
+                tipoCuentaSelect.innerHTML += '<option value="tarjeta">Pagar Tarjeta de Crédito</option>';
+            }
+            if (tipoCuentaSelect.innerHTML === '') {
+                tipoCuentaSelect.innerHTML = '<option value="">Sin otras cuentas</option>';
+            }
+        }
+
+        function restaurarOpcionesDestinoTerceros() {
+            tipoCuentaSelect.innerHTML = `
+                <option value="ahorros">Cuenta Ahorros</option>
+                <option value="corriente">Cuenta Corriente</option>
+            `;
+        }
+
+        // Eventos de Pestañas
+        tabPropia.onclick = () => switchTab('propia');
+        tabTerceros.onclick = () => switchTab('terceros');
+
+        // Inicializar Estado
+        switchTab('propia');
 
         const cuentaOrigen = obtenerCuentaOrigen(origenSelect.value);
         document.getElementById('transferir-numero-completo').textContent = cuentaOrigen?.numeroCuenta || '••••  ••••';
+        
         origenSelect.onchange = () => {
             const cuenta = obtenerCuentaOrigen(origenSelect.value);
             document.getElementById('transferir-numero-completo').textContent = cuenta?.numeroCuenta || '••••  ••••';
+            if (tipoTransferencia === 'propia') {
+                actualizarOpcionesDestinoPropio();
+            }
         };
-
-        mostrarMensaje(document.getElementById('mensaje-transferir'), '', 'inherit');
     });
 
     document.getElementById('form-transferir').addEventListener('submit', (event) => {
@@ -426,7 +520,7 @@ function inicializarEventos() {
         const mensajeDiv = document.getElementById('mensaje-transferir');
 
         if (!usuarioDestino) {
-            mostrarMensaje(mensajeDiv, '❌ Ingresa un usuario destino.', 'red');
+            mostrarMensaje(mensajeDiv, '❌ Ingresa un usuario de destino.', 'red');
             return;
         }
         if (isNaN(monto) || monto <= 0) {
@@ -434,7 +528,7 @@ function inicializarEventos() {
             return;
         }
         if (usuarioDestino === clienteLogueado.usuario.trim().toLowerCase() && tipoDestino !== 'tarjeta' && tipoDestino === tipoOrigen) {
-            mostrarMensaje(mensajeDiv, '❌ Selecciona una cuenta destino diferente.', 'red');
+            mostrarMensaje(mensajeDiv, '❌ Selecciona una cuenta de destino diferente.', 'red');
             return;
         }
 
@@ -446,13 +540,13 @@ function inicializarEventos() {
 
         const clienteDestino = window.clientePorUsuario(usuarioDestino);
         if (!clienteDestino) {
-            mostrarMensaje(mensajeDiv, '❌ Usuario destino no encontrado. Verifica el nombre de usuario.', 'red');
+            mostrarMensaje(mensajeDiv, '❌ Usuario de destino no encontrado.', 'red');
             return;
         }
 
         const cuentaDestino = obtenerCuentaDestino(clienteDestino, tipoDestino);
         if (!cuentaDestino) {
-            mostrarMensaje(mensajeDiv, '❌ Tipo de cuenta destino inválido.', 'red');
+            mostrarMensaje(mensajeDiv, '❌ Tipo de cuenta de destino no disponible.', 'red');
             return;
         }
 
@@ -482,12 +576,9 @@ function inicializarEventos() {
             clienteDestino.agregarMovimiento('transferencia recibida', monto, tipoDestino, `Transferencia de ${clienteLogueado.usuario} (${tipoOrigen})`);
             mostrarMensaje(mensajeDiv, `✅ Transferencia exitosa de ${formatearMoneda(monto)} a ${usuarioDestino} (${tipoDestinoNombre}).`, 'green');
         }
-        
         window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
         refrescarUI();
-
-        mostrarMensaje(mensajeDiv, `✅ Transferencia exitosa de ${formatearMoneda(monto)} a ${usuarioDestino} (${tipoDestino}).`, 'green');
 
         setTimeout(() => {
             document.getElementById('modal-transferir').classList.remove('active');
@@ -502,6 +593,11 @@ function inicializarEventos() {
             return;
         }
         
+        // Cargar datos visuales de la tarjeta
+        document.getElementById('visual-card-holder').textContent = clienteLogueado.nombreCompleto;
+        const num = clienteLogueado.tarjetaCredito.numeroCuenta;
+        document.getElementById('visual-card-number').textContent = `•••• •••• •••• ${num.slice(-4)}`;
+
         document.getElementById('modal-tarjeta').classList.add('active');
         document.getElementById('monto-compra').value = '';
         document.getElementById('cuotas-compra').value = '1';
@@ -518,20 +614,33 @@ function inicializarEventos() {
         const mensajeDiv = document.getElementById('mensaje-tarjeta');
 
         if (isNaN(monto) || monto <= 0) {
-            mostrarMensaje(mensajeDiv, '❌ Ingresa un monto válido para la compra.', 'red');
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, '❌ Ingresa un monto válido para la compra.', '#b71c1c');
             return;
         }
 
         const resultado = clienteLogueado.tarjetaCredito.realizarCompra(monto, cuotas);
         if (!resultado.success) {
-            mostrarMensaje(mensajeDiv, resultado.message, 'red');
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, `❌ ${resultado.message}`, '#b71c1c');
             return;
         }
 
         clienteLogueado.agregarMovimiento('compra tarjeta', monto, 'tarjeta', `Compra en ${cuotas} cuotas`);
         window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
-        mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
+        
+        mensajeDiv.style.background = 'rgba(46, 125, 50, 0.08)';
+        mensajeDiv.style.border = '1px solid rgba(46, 125, 50, 0.15)';
+        mensajeDiv.style.padding = '15px';
+        mensajeDiv.style.borderRadius = '15px';
+        mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, '#2e7d32');
         actualizarTarjetaUI();
     });
 
@@ -542,21 +651,58 @@ function inicializarEventos() {
         const mensajeDiv = document.getElementById('mensaje-tarjeta');
 
         if (isNaN(monto) || monto <= 0) {
-            mostrarMensaje(mensajeDiv, '❌ Ingresa un monto válido para el pago.', 'red');
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, '❌ Ingresa un monto válido para el pago.', '#b71c1c');
+            return;
+        }
+
+        if (!clienteLogueado.cuenta) {
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, '❌ No tienes una cuenta activa para realizar el pago.', '#b71c1c');
+            return;
+        }
+
+        if (clienteLogueado.cuenta.saldo < monto) {
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, '❌ Saldo insuficiente en tu cuenta activa para pagar la tarjeta.', '#b71c1c');
             return;
         }
 
         const resultado = clienteLogueado.tarjetaCredito.realizarPago(monto);
         if (!resultado.success) {
-            mostrarMensaje(mensajeDiv, resultado.message, 'red');
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, `❌ ${resultado.message}`, '#b71c1c');
             return;
         }
 
-        clienteLogueado.agregarMovimiento('pago tarjeta', monto, 'tarjeta', `Pago de deuda`);
+        // Debitar el dinero de la cuenta bancaria activa!
+        clienteLogueado.cuenta.saldo -= monto;
+        
+        const tipoCuentaLabel = clienteLogueado.tipoCuentaActiva === 'ahorros' ? 'Cuenta Ahorros' : 'Cuenta Corriente';
+        clienteLogueado.agregarMovimiento('pago tarjeta', monto, 'tarjeta', `Pago de deuda desde ${tipoCuentaLabel}`);
+        
         window.guardarCliente();
         sessionStorage.setItem('usuarioActivo', JSON.stringify(clienteLogueado));
-        mostrarMensaje(mensajeDiv, `✅ ${resultado.message}`, 'green');
-        actualizarTarjetaUI();
+        
+        mensajeDiv.style.background = 'rgba(46, 125, 50, 0.08)';
+        mensajeDiv.style.border = '1px solid rgba(46, 125, 50, 0.15)';
+        mensajeDiv.style.padding = '15px';
+        mensajeDiv.style.borderRadius = '15px';
+        mostrarMensaje(mensajeDiv, `✅ ${resultado.message} Pago debitado de tu ${tipoCuentaLabel}.`, '#2e7d32');
+        
+        refrescarUI();
     });
 
     document.getElementById('form-solicitar-tarjeta').addEventListener('submit', (event) => {
@@ -650,6 +796,27 @@ function inicializarEventos() {
 
         const claveActual = document.getElementById('eliminar-clave-actual').value;
         const mensajeDiv = document.getElementById('mensaje-eliminar');
+
+        // Validar si tiene deudas antes de permitir eliminar la cuenta
+        const deudaTarjeta = clienteLogueado.tieneTarjeta ? clienteLogueado.tarjetaCredito.consultarDeuda() : 0;
+        const deudaCorriente = (clienteLogueado.tieneCorriente && clienteLogueado.cuentas.corriente.saldo < 0)
+            ? Math.abs(clienteLogueado.cuentas.corriente.saldo)
+            : 0;
+
+        if (deudaTarjeta > 0 || deudaCorriente > 0) {
+            let mensajeDeuda = '❌ No puedes eliminar tu cuenta porque tienes deudas pendientes: ';
+            const detalles = [];
+            if (deudaTarjeta > 0) detalles.push(`Deuda de Tarjeta: ${formatearMoneda(deudaTarjeta)}`);
+            if (deudaCorriente > 0) detalles.push(`Sobregiro en Cuenta Corriente: ${formatearMoneda(deudaCorriente)}`);
+            mensajeDeuda += detalles.join(' y ') + '.';
+
+            mensajeDiv.style.background = 'rgba(183, 28, 28, 0.08)';
+            mensajeDiv.style.border = '1px solid rgba(183, 28, 28, 0.15)';
+            mensajeDiv.style.padding = '12px';
+            mensajeDiv.style.borderRadius = '15px';
+            mostrarMensaje(mensajeDiv, mensajeDeuda, '#b71c1c');
+            return;
+        }
 
         if (!confirm('¿Estás seguro que deseas eliminar tu cuenta? Esta acción es irreversible.')) {
             return;

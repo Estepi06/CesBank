@@ -28,6 +28,14 @@ document.getElementById('btn-empezar').addEventListener('click', () => {
     document.getElementById('registro-form').reset();
 });
 
+document.getElementById('btn-registrate-desde-login').addEventListener('click', (event) => {
+    event.preventDefault();
+    document.getElementById('login-view').classList.remove('active');
+    document.getElementById('register-view').classList.add('active');
+    document.getElementById('mensaje').textContent = '';
+    document.getElementById('registro-form').reset();
+});
+
 document.getElementById('registro-form').addEventListener('submit', (event) => {
     event.preventDefault();
 
